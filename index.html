@@ -468,6 +468,11 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .tab-slot:hover:not(.active-tab) {
+    box-shadow: 0 3px 10px rgba(20, 21, 24, 0.10);
   }
   .tab-slot.todo { border-color: var(--red-line); background: var(--red-bg); }
   .tab-slot.done { border-color: var(--green-line); background: var(--green-bg); }
@@ -489,6 +494,7 @@
     font-size: 11px;
     color: var(--accent);
     line-height: 1;
+    pointer-events: none;
   }
   .tab-main-btn {
     border: 0;
@@ -2433,7 +2439,7 @@
       const isActive = card.activeTab === tm.key;
       const statusText = st === "done" ? "Готово ✓" : (st === "todo" ? "Заполнить" : "Скрыто");
       return `
-        <div class="tab-slot ${st} ${isActive ? "active-tab" : ""}" data-tab="${tm.key}">
+        <div class="tab-slot ${st} ${isActive ? "active-tab" : ""}" data-tab="${tm.key}" data-select-tab="${tm.key}">
           <button class="tab-main-btn" data-select-tab="${tm.key}" type="button">
             <span class="tab-name">${tm.label}</span>
             <span class="status-dot ${st === "done" ? "green" : (st === "todo" ? "red" : "")}" style="${st === "off" ? "background:#9aa3ad" : ""}"></span>
@@ -3464,7 +3470,7 @@
     }
 
     const tabBtn = e.target.closest("[data-select-tab]");
-    if (tabBtn) {
+    if (tabBtn && !e.target.closest(".switch-mini")) {
       card.activeTab = tabBtn.dataset.selectTab;
       saveUiPrefs();
       renderAll();
