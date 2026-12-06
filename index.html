@@ -1,0 +1,3993 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Редактор карточки товара · М-Конструктор</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="./favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-top: #b8bec5;
+    --bg-mid: #c6ccd3;
+    --bg-bottom: #c2c7cd;
+    --ink: #141518;
+    --ink-2: #4a535d;
+    --ink-3: #68727d;
+    --accent: #FF5500;
+    --hud-line: rgba(20, 21, 24, 0.35);
+    --hud-line-strong: rgba(20, 21, 24, 0.65);
+    --glass: rgba(255, 255, 255, 0.78);
+    --glass-line: rgba(255, 255, 255, 0.85);
+    --red: #D92D20;
+    --red-bg: rgba(217, 45, 32, 0.10);
+    --red-line: rgba(217, 45, 32, 0.55);
+    --green: #079455;
+    --green-bg: rgba(7, 148, 85, 0.12);
+    --green-line: rgba(7, 148, 85, 0.55);
+    --amber: #D97706;
+    --amber-bg: rgba(217, 119, 6, 0.11);
+    --amber-line: rgba(217, 119, 6, 0.48);
+    --shadow: 0 10px 30px rgba(20, 28, 38, 0.12), 0 1px 3px rgba(20, 28, 38, 0.08);
+    --font-display: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+    --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Служебная верхняя панель ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 16px;
+    background: rgba(20, 21, 24, 0.94);
+    color: #f3f5f7;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(12px);
+    flex-wrap: wrap;
+  }
+  .topbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topbar-brand {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #d0d7de;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 4px;
+    white-space: nowrap;
+  }
+  .topbar-brand .dot-accent {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .top-btn {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: #f3f5f7;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 7px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .top-btn:hover { background: rgba(255, 255, 255, 0.18); }
+  .top-btn:active { transform: scale(0.98); }
+  .top-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .top-btn.primary:hover { background: #e84e00; }
+
+  /* Кастомный выбор карточки с пиктограммой/фото */
+  .card-picker {
+    position: relative;
+  }
+  .card-picker-btn {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 7px;
+    padding: 4px 10px 4px 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 265px;
+    max-width: 340px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .card-picker-btn:hover { background: rgba(255, 255, 255, 0.18); }
+  .card-thumb {
+    width: 28px;
+    height: 20px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex: none;
+  }
+  .card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .card-thumb svg {
+    width: 18px;
+    height: 14px;
+    stroke: currentColor;
+  }
+  .card-picker-label {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-picker-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #c7ced6;
+    flex: none;
+  }
+  .card-picker-caret {
+    font-size: 10px;
+    color: #9aa3ad;
+    flex: none;
+  }
+  .card-picker-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 340px;
+    max-width: 420px;
+    max-height: 360px;
+    overflow-y: auto;
+    background: #ffffff;
+    color: var(--ink);
+    border: 1px solid rgba(20, 21, 24, 0.22);
+    border-radius: 9px;
+    box-shadow: 0 18px 42px rgba(20, 28, 38, 0.28);
+    padding: 5px;
+    display: none;
+    z-index: 150;
+  }
+  .card-picker-menu.open { display: block; }
+  .card-picker-option {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    border-radius: 7px;
+    padding: 7px 9px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .card-picker-option:hover { background: #f2f4f7; }
+  .card-picker-option.active { background: rgba(255, 85, 0, 0.10); }
+  .card-picker-option .card-thumb {
+    background: #eef1f5;
+    border-color: rgba(20, 21, 24, 0.16);
+    color: #2d343d;
+  }
+  .card-picker-option .card-picker-count { color: var(--ink-3); }
+  .card-del-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 16px;
+    line-height: 1;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .card-del-btn:hover {
+    background: rgba(217, 45, 32, 0.12);
+    color: var(--red);
+  }
+  .nav-btn.danger {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .nav-btn.danger:hover:not(:disabled) { background: #b42318; }
+  .nav-btn.danger:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .global-status-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .global-status-pill.todo {
+    background: rgba(217, 45, 32, 0.22);
+    border-color: rgba(249, 112, 102, 0.65);
+    color: #ffd4d0;
+  }
+  .global-status-pill.done {
+    background: rgba(7, 148, 85, 0.24);
+    border-color: rgba(71, 205, 137, 0.65);
+    color: #c5f7df;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .status-dot.red { background: #F04438; box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.22); }
+  .status-dot.green { background: #17B26A; box-shadow: 0 0 0 3px rgba(23, 178, 106, 0.22); }
+
+  /* ---------- Основная сцена HUD ---------- */
+  .workspace {
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 10px 16px 14px;
+  }
+
+  .hud-shell {
+    position: relative;
+    border: 1px solid var(--hud-line);
+    border-radius: 10px;
+    padding: 13px 16px 12px;
+    background:
+      radial-gradient(circle at 38% 48%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 55%, transparent 72%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 14px 36px rgba(20, 28, 38, 0.09);
+  }
+
+  .hud-corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--hud-line-strong);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .hud-corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 10px; }
+  .hud-corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; border-top-right-radius: 10px; }
+  .hud-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; border-bottom-left-radius: 10px; }
+  .hud-corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 10px; }
+
+  /* ---------- Верхняя строка HUD: Шапка слева + Вкладки справа ---------- */
+  .hud-header {
+    display: grid;
+    grid-template-columns: minmax(340px, 1.05fr) minmax(460px, 1.25fr);
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 12px;
+  }
+
+  .state-card {
+    background: var(--glass);
+    border: 1.5px solid var(--glass-line);
+    border-radius: 10px;
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s, background 0.2s, opacity 0.2s;
+  }
+  .state-card.todo {
+    border-color: var(--red-line);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(254, 242, 242, 0.86) 100%);
+  }
+  .state-card.done {
+    border-color: var(--green-line);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(236, 253, 243, 0.86) 100%);
+  }
+
+  .header-brand-box {
+    padding: 10px 13px 11px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .mini-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    flex: none;
+  }
+  .mini-badge.todo { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
+  .mini-badge.done { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+  .mini-badge.off { background: rgba(20, 21, 24, 0.07); color: var(--ink-3); border: 1px solid rgba(20, 21, 24, 0.18); }
+  .mini-badge.paid { background: var(--amber-bg); color: #b45309; border: 1px solid var(--amber-line); }
+
+  .title-input-wrap {
+    position: relative;
+    margin-bottom: 6px;
+  }
+  .hud-title-input {
+    width: 100%;
+    border: 1px dashed rgba(20, 21, 24, 0.25);
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    padding: 5px 112px 5px 9px;
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1.12;
+    min-height: 38px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink);
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    display: block;
+    word-break: break-word;
+  }
+  .hud-title-input.long-title {
+    font-size: 20px;
+    line-height: 1.15;
+    min-height: 36px;
+  }
+  .hud-title-input:focus {
+    border-color: var(--accent);
+    border-style: solid;
+    background: #fff;
+  }
+  .hud-subtitle-input {
+    width: 100%;
+    border: 1px dashed rgba(20, 21, 24, 0.22);
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 6px;
+    padding: 5px 56px 5px 9px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    line-height: 1.35;
+    min-height: 29px;
+    font-weight: 500;
+    color: var(--ink-2);
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    display: block;
+    word-break: break-word;
+  }
+  .hud-subtitle-input:focus {
+    border-color: var(--accent);
+    border-style: solid;
+    background: #fff;
+  }
+  .char-count {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .char-count.warn { color: #b45309; font-weight: 700; }
+  .char-count.over { color: var(--red); font-weight: 700; }
+
+  /* Правая шапка: вкладки 360 | CAD | ЖБИ | ВИДЕО */
+  .tabs-hud-box {
+    padding: 9px 13px 10px;
+  }
+  .tabs-caption-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tabs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    position: relative;
+  }
+  .tab-slot {
+    position: relative;
+    border-radius: 8px;
+    padding: 7px 9px 6px;
+    border: 1.5px solid rgba(20, 21, 24, 0.16);
+    background: rgba(255, 255, 255, 0.68);
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .tab-slot.todo { border-color: var(--red-line); background: var(--red-bg); }
+  .tab-slot.done { border-color: var(--green-line); background: var(--green-bg); }
+  .tab-slot.off {
+    opacity: 0.48;
+    border-style: dashed;
+    border-color: rgba(20, 21, 24, 0.25);
+    background: rgba(235, 238, 242, 0.55);
+  }
+  .tab-slot.active-tab {
+    box-shadow: 0 0 0 2px var(--accent), 0 6px 16px rgba(255, 85, 0, 0.18);
+  }
+  .tab-slot.active-tab::after {
+    content: "▲";
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .tab-main-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+  }
+  .tab-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .tab-slot.off .tab-name { text-decoration: line-through; color: var(--ink-3); }
+  .tab-slot.active-tab .tab-name { color: var(--accent); }
+  .tab-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .tab-state-txt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .tab-slot.todo .tab-state-txt { color: var(--red); }
+  .tab-slot.done .tab-state-txt { color: var(--green); }
+  .tab-slot.off .tab-state-txt { color: var(--ink-3); }
+
+  .switch-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    cursor: pointer;
+    color: var(--ink-2);
+    user-select: none;
+  }
+  .switch-mini input { accent-color: var(--ink); cursor: pointer; margin: 0; }
+  .scale-bar {
+    margin-top: 11px;
+    height: 9px;
+    border-top: 1px solid rgba(20, 21, 24, 0.25);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 10%;
+  }
+  .scale-tick { width: 1px; height: 5px; background: rgba(20, 21, 24, 0.35); }
+  .scale-tick.major { height: 8px; width: 1.5px; background: rgba(20, 21, 24, 0.7); }
+
+  /* ---------- Центральная зона HUD ---------- */
+  .hud-main-grid {
+    display: grid;
+    grid-template-columns: minmax(340px, 1.15fr) 295px minmax(340px, 1.05fr);
+    gap: 14px;
+    align-items: stretch;
+    margin-bottom: 12px;
+  }
+  .hud-main-grid.tab-mode-single { grid-template-columns: 1fr; }
+  .hud-main-grid.tab-mode-split {
+    grid-template-columns: 0.95fr 1.05fr;
+  }
+  .hud-main-grid.tab-mode-split.video-layout {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+
+  .stage-box {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(236, 240, 245, 0.62) 100%);
+    border: 1px solid rgba(20, 21, 24, 0.22);
+    border-radius: 10px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 390px;
+  }
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stage-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .stage-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mini-action-btn {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(20, 21, 24, 0.22);
+    background: rgba(255, 255, 255, 0.84);
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini-action-btn:hover { background: #fff; }
+  .mini-action-btn.danger:hover { color: var(--red); border-color: var(--red-line); }
+
+  .stage-canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px dashed rgba(20, 21, 24, 0.18);
+    background:
+      radial-gradient(ellipse at 50% 60%, rgba(20, 21, 24, 0.07) 0%, transparent 56%),
+      linear-gradient(rgba(20, 21, 24, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(20, 21, 24, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px, 24px 24px;
+    overflow: hidden;
+  }
+  .cover-photo {
+    width: 100%;
+    height: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+  }
+  .neutral-stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    pointer-events: none;
+    gap: 6px;
+  }
+  .neutral-stub svg {
+    width: 240px;
+    max-width: 82%;
+    height: auto;
+    opacity: 0.72;
+  }
+  .neutral-stub-title {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .neutral-stub-sub {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  /* Кружочки узлов на сцене 360 */
+  .stage-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(20, 28, 38, 0.25);
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 3;
+  }
+  .stage-pin:hover { transform: translate(-50%, -50%) scale(1.14); }
+  .stage-pin.todo { background: var(--red); }
+  .stage-pin.done { background: var(--green); }
+  .stage-pin.selected {
+    box-shadow: 0 0 0 4px rgba(255, 85, 0, 0.45), 0 4px 14px rgba(20, 28, 38, 0.35);
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+
+  /* Упрощённый блок передачи исходников (2 кнопки + комментарий) */
+  .delivery-box {
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1.5px solid;
+  }
+  .delivery-box.todo { border-color: var(--red-line); background: var(--red-bg); }
+  .delivery-box.done { border-color: var(--green-line); background: var(--green-bg); }
+  .delivery-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+    flex-wrap: wrap;
+  }
+  .delivery-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .delivery-pills {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .pill-btn {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(20, 21, 24, 0.2);
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { background: #fff; }
+  .pill-btn.active-red { background: var(--red); border-color: var(--red); color: #fff; }
+  .pill-btn.active-green { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* ---------- Средняя колонка: Список узлов ---------- */
+  .nodes-column {
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    border-radius: 10px;
+    padding: 11px 11px 12px;
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .col-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .col-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .col-head .field-counter { flex: none; white-space: nowrap; }
+  .nodes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .node-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(20, 21, 24, 0.14);
+    background: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .node-row.todo { border-color: var(--red-line); background: var(--red-bg); }
+  .node-row.done { border-color: var(--green-line); background: var(--green-bg); }
+  .node-row.off { opacity: 0.5; border-style: dashed; background: rgba(235, 238, 242, 0.6); }
+  .node-row.selected { box-shadow: 0 0 0 2px var(--accent); }
+  .node-row.selected::after {
+    content: "→";
+    position: absolute;
+    right: -13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent);
+    pointer-events: none;
+  }
+  .node-check { margin: 0; cursor: pointer; accent-color: var(--ink); flex: none; }
+  .node-num { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink-2); flex: none; }
+  .node-row-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .node-row.off .node-row-name { text-decoration: line-through; color: var(--ink-3); }
+  .node-paid-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--amber-bg);
+    color: #b45309;
+    border: 1px solid var(--amber-line);
+    flex: none;
+  }
+  .node-del-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    flex: none;
+  }
+  .node-del-btn:hover { color: var(--red); }
+
+  .add-node-btn {
+    width: 100%;
+    border: 1.5px dashed var(--amber-line);
+    background: var(--amber-bg);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .add-node-btn:hover { background: rgba(217, 119, 6, 0.18); border-color: var(--amber); }
+  .add-node-main { font-size: 12.5px; font-weight: 700; color: #92400e; }
+  .add-node-sub { font-family: var(--font-mono); font-size: 10px; color: #b45309; }
+
+  /* ---------- Правая панель: Окно редактирования узла ---------- */
+  .inspector-panel {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .inspector-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid rgba(20, 21, 24, 0.12);
+  }
+  .inspector-title-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .inspector-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .inspector-title { font-family: var(--font-display); font-size: 23px; letter-spacing: 0.04em; color: var(--ink); line-height: 1.12; word-break: break-word; }
+  .inspector-head.inspector-head-node {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .inspector-node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .inspector-node-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .field-block { display: flex; flex-direction: column; gap: 3px; }
+  .field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .req-star { color: var(--red); margin-left: 2px; }
+  .field-counter { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+  .field-counter.over { color: var(--red); font-weight: 700; }
+
+  .hud-input, .hud-textarea {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(20, 21, 24, 0.22);
+    border-radius: 7px;
+    padding: 6px 9px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .hud-input:focus, .hud-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 85, 0, 0.14);
+    background: #fff;
+  }
+  .hud-input.empty-req, .hud-textarea.empty-req {
+    border-color: var(--red-line);
+    background: rgba(254, 242, 242, 0.8);
+  }
+  .hud-textarea { resize: vertical; min-height: 60px; max-height: 220px; line-height: 1.4; overflow-y: auto; }
+  textarea.hud-input.auto-grow {
+    resize: none;
+    overflow: hidden;
+    display: block;
+    line-height: 1.38;
+    min-height: 32px;
+    word-break: break-word;
+  }
+  .node-specs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 90px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .node-spec-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+  .node-spec-row .hud-input {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .field-hint { font-size: 11px; color: var(--ink-3); }
+
+  .inspector-footer {
+    margin-top: auto;
+    padding-top: 7px;
+    border-top: 1px solid rgba(20, 21, 24, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .nav-btn {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(20, 21, 24, 0.22);
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .nav-btn:hover { background: #fff; }
+  .nav-btn.accent { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .nav-btn.accent:hover { background: #2a2d34; }
+
+  /* ---------- Экраны для вкладок CAD / ЖБИ / ВИДЕО ---------- */
+  .single-tab-panel {
+    padding: 15px 17px;
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 18px;
+    align-items: start;
+    min-height: 390px;
+  }
+  .single-tab-panel.video-layout {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+  .tab-form-panel {
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 390px;
+  }
+  .dim-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+  .dim-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .jbi-photos-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 8px;
+  }
+  .jbi-photo-card {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(20, 21, 24, 0.16);
+    border-radius: 8px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .jbi-photo-card img {
+    width: 100%;
+    height: 82px;
+    object-fit: cover;
+    border-radius: 5px;
+    background: #eef1f5;
+  }
+  .jbi-angle-select {
+    width: 100%;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid rgba(20, 21, 24, 0.2);
+    border-radius: 5px;
+    padding: 3px 4px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .extra-option-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1.5px dashed var(--amber-line);
+    background: var(--amber-bg);
+    cursor: pointer;
+    user-select: none;
+  }
+  .extra-option-box input { accent-color: var(--accent); cursor: pointer; margin: 0; }
+  .file-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .file-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(20, 21, 24, 0.2);
+  }
+  .single-tab-preview {
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid rgba(20, 21, 24, 0.22);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(236, 240, 245, 0.62) 100%);
+    padding: 13px 15px;
+    min-height: 390px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .video-player-stage {
+    position: relative;
+    flex: 1;
+    min-height: 220px;
+    border-radius: 8px;
+    background: #1b2127;
+    color: #eef2f6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .video-player-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    z-index: 0;
+  }
+  .video-player-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 20, 26, 0.56);
+    z-index: 1;
+  }
+  .video-player-overlay {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    max-width: 100%;
+  }
+  .video-player-play {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid #FF5500;
+    background: rgba(20, 24, 30, 0.55);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    color: #FF5500;
+    padding-left: 3px;
+  }
+  .video-player-title {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.3;
+    color: #f3f6f9;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+    word-break: break-word;
+  }
+  .cad-extra-dims {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(20, 21, 24, 0.16);
+  }
+  .cad-extra-dims.is-empty { display: none; }
+  .cad-extra-title {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .cad-extra-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cad-extra-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 85, 0, 0.08);
+    border: 1px solid rgba(255, 85, 0, 0.32);
+    color: var(--ink);
+  }
+  .cad-extra-chip .cad-extra-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .cad-extra-chip .cad-extra-val {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .single-tab-preview.extra360-on {
+    border-color: var(--accent);
+    border-style: solid;
+    background: rgba(255, 249, 243, 0.85);
+    box-shadow: inset 0 0 0 1px rgba(255, 85, 0, 0.16);
+  }
+  .tab-off-banner {
+    padding: 16px;
+    border-radius: 9px;
+    border: 1.5px dashed rgba(20, 21, 24, 0.3);
+    background: rgba(255, 255, 255, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    grid-column: 1 / -1;
+  }
+
+  /* ---------- Нижняя полоса HUD: динамические ТТХ ---------- */
+  .specs-box {
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .specs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .specs-toggles {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .spec-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(20, 21, 24, 0.2);
+    background: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    user-select: none;
+  }
+  .spec-chip.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .spec-chip input { margin: 0; cursor: pointer; accent-color: var(--accent); }
+  .specs-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .limit-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: rgba(20, 21, 24, 0.07);
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .specs-grid {
+    display: grid;
+    gap: 8px;
+  }
+  .spec-cell {
+    border-radius: 8px;
+    padding: 7px 9px;
+    border: 1.5px solid rgba(20, 21, 24, 0.16);
+    background: rgba(255, 255, 255, 0.76);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .spec-cell.todo { border-color: var(--red-line); background: var(--red-bg); }
+  .spec-cell.done { border-color: var(--green-line); background: var(--green-bg); }
+  .spec-cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+  }
+  .spec-field-wrap {
+    position: relative;
+  }
+  .spec-line-count {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-3);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .spec-line-count.over {
+    color: var(--red);
+    font-weight: 700;
+  }
+  .spec-input-label {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid rgba(20, 21, 24, 0.16);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    padding: 2px 44px 2px 0;
+    outline: none;
+  }
+  .spec-input-val {
+    width: 100%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 3px 44px 3px 5px;
+    outline: none;
+  }
+  .spec-input-label:focus, .spec-input-val:focus {
+    background: #fff;
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+  .specs-empty-msg {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1.5px dashed var(--red-line);
+    background: var(--red-bg);
+    color: var(--red);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* Строка согласования на заводе */
+  .signoff-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(20, 21, 24, 0.18);
+    flex-wrap: wrap;
+  }
+  .signoff-checks { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .signoff-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(20, 21, 24, 0.15);
+    background: rgba(255, 255, 255, 0.75);
+  }
+  .signoff-item.checked {
+    background: var(--green-bg);
+    border-color: var(--green-line);
+    color: #065f46;
+  }
+  .signoff-item input { accent-color: var(--green); cursor: pointer; margin: 0; }
+  .audit-meta { font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
+
+  /* ---------- Модалка JSON ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 21, 24, 0.62);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 160;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: min(760px, 96vw);
+    max-height: 85vh;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .modal-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .modal-pre {
+    margin: 0;
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.45;
+    background: #141518;
+    color: #e5e9f0;
+    overflow: auto;
+    flex: 1;
+  }
+  .modal-foot {
+    padding: 11px 16px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  @media (max-width: 1180px) {
+    .hud-header { grid-template-columns: 1fr; }
+    .hud-main-grid { grid-template-columns: 1fr 1fr; }
+    .hud-main-grid.tab-mode-single { grid-template-columns: 1fr; }
+    .hud-main-grid.tab-mode-split { grid-template-columns: 1fr 1fr; }
+    .inspector-panel { grid-column: 1 / -1; }
+    .node-row.selected::after { display: none; }
+  }
+  @media (max-width: 760px) {
+    .hud-main-grid,
+    .hud-main-grid.tab-mode-split,
+    .hud-main-grid.tab-mode-split.video-layout { grid-template-columns: 1fr; }
+    .tabs-grid { grid-template-columns: repeat(2, 1fr); }
+    .single-tab-panel { grid-template-columns: 1fr; }
+    .specs-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  }
+
+  /* ---------- Статус синхронизации с Google Таблицей ---------- */
+  .sync-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.10);
+    color: #e5e7eb;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .sync-pill.saving {
+    background: rgba(217, 119, 6, 0.22);
+    border-color: rgba(245, 158, 11, 0.65);
+    color: #fde68a;
+  }
+  .sync-pill.saved {
+    background: rgba(7, 148, 85, 0.22);
+    border-color: rgba(71, 205, 137, 0.6);
+    color: #bbf7d0;
+  }
+  .sync-pill.error {
+    background: rgba(217, 45, 32, 0.25);
+    border-color: rgba(249, 112, 102, 0.7);
+    color: #fecaca;
+  }
+  .sync-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+  }
+  .modal-body-text {
+    padding: 16px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* ---------- Модалка «Инструкция для команды» ---------- */
+  .help-modal-card {
+    width: min(760px, 96vw);
+    max-height: 88vh;
+  }
+  .help-body {
+    padding: 14px 18px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    background: #f6f8fa;
+  }
+  .help-section {
+    background: #ffffff;
+    border: 1px solid rgba(20, 21, 24, 0.12);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .help-section-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 9px;
+  }
+  .help-traffic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .help-traffic-item {
+    border-radius: 8px;
+    padding: 9px 10px;
+    border: 1.5px solid;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1.38;
+    color: var(--ink-2);
+  }
+  .help-traffic-item.todo { border-color: var(--red-line); background: var(--red-bg); }
+  .help-traffic-item.done { border-color: var(--green-line); background: var(--green-bg); }
+  .help-traffic-item.off { border-style: dashed; border-color: rgba(20, 21, 24, 0.25); background: #f3f4f6; }
+  .help-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .help-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13px;
+    line-height: 1.42;
+    color: var(--ink);
+  }
+  .help-step-num {
+    width: 21px;
+    height: 21px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex: none;
+    margin-top: 1px;
+  }
+  .help-two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .help-note {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .help-note strong { color: var(--ink); }
+  .help-kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #eef1f5;
+    border: 1px solid rgba(20, 21, 24, 0.18);
+    color: var(--ink);
+  }
+  .help-contact-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: rgba(255, 85, 0, 0.08);
+    border: 1.5px solid rgba(255, 85, 0, 0.38);
+  }
+  .help-contact-text {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .help-phone-link {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--accent);
+    padding: 7px 13px;
+    border-radius: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .help-phone-link:hover { background: #e84e00; }
+  @media (max-width: 720px) {
+    .help-traffic-grid, .help-two-cols { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="authGateOverlay" style="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:linear-gradient(180deg,#b8bec5 0%,#c6ccd3 52%,#c2c7cd 100%);font-family:'Segoe UI',Arial,sans-serif;color:#141518;">
+  <div id="authGateBox" style="max-width:460px;margin:20px;padding:24px 26px;border-radius:12px;background:rgba(255,255,255,0.92);border:1.5px solid rgba(20,21,24,0.18);box-shadow:0 14px 36px rgba(20,28,38,0.16);text-align:center;">
+    <div id="authGateTag" style="display:inline-block;font-family:monospace;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#4a535d;background:rgba(20,21,24,0.06);border:1px solid rgba(20,21,24,0.16);padding:3px 9px;border-radius:999px;margin-bottom:10px;">Редактор карточки товара</div>
+    <h1 id="authGateTitle" style="margin:0 0 8px;font-size:20px;">Загрузка редактора…</h1>
+    <p id="authGateMsg" style="margin:0;font-size:14px;line-height:1.5;color:#4a535d;">Проверяем доступ и загружаем карточки из базы.</p>
+  </div>
+</div>
+
+<div class="topbar">
+  <!-- Левая группа: сначала Новая карточка, потом выбор карточки с миниатюрой/пиктограммой -->
+  <div class="topbar-group">
+    <button id="btnNewCard" class="top-btn primary" type="button">+ Новая карточка</button>
+    <div id="cardPicker" class="card-picker">
+      <button id="cardPickerBtn" class="card-picker-btn" type="button" aria-haspopup="listbox" aria-expanded="false"></button>
+      <div id="cardPickerMenu" class="card-picker-menu" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- Центр: сводный светофор -->
+  <div class="topbar-group">
+    <div id="globalStatusPill" class="global-status-pill todo">
+      <span class="status-dot red"></span>
+      <span>Готово 0 из 0 разделов</span>
+    </div>
+  </div>
+
+  <!-- Правая группа: синхронизация, инструкция и название инструмента -->
+  <div class="topbar-group">
+    <span id="syncStatusPill" class="sync-pill"><span class="sync-pill-dot"></span><span>Загрузка…</span></span>
+    <button id="btnSyncReload" class="top-btn" type="button" title="Загрузить актуальные данные из таблицы">Обновить</button>
+    <button id="btnShowHelp" class="top-btn" type="button">? Инструкция</button>
+    <button id="btnShowJson" class="top-btn" type="button" style="display:none">JSON для автосборки</button>
+    <div class="topbar-brand">
+      <span class="dot-accent"></span>
+      <span>РЕДАКТОР КАРТОЧКИ ТОВАРА</span>
+    </div>
+  </div>
+</div>
+
+<main class="workspace">
+  <section class="hud-shell">
+    <div class="hud-corner tl"></div>
+    <div class="hud-corner tr"></div>
+    <div class="hud-corner bl"></div>
+    <div class="hud-corner br"></div>
+
+    <!-- Верхний ряд: Шапка карточки + Вкладки режимов -->
+    <div class="hud-header">
+      <div id="headerCardBox" class="state-card header-brand-box todo">
+        <div class="brand-row">
+          <span id="headerStatusBadge" class="mini-badge todo">Заполнить шапку</span>
+        </div>
+
+        <div class="title-input-wrap">
+          <textarea id="inpProductTitle" class="hud-title-input auto-grow" data-single-line="1" rows="1" maxlength="55" placeholder="НАЗВАНИЕ ТОВАРА (НАПР. БЕТОНОУКЛАДЧИК)" aria-label="Название товара"></textarea>
+          <span id="cntProductTitle" class="char-count">0/55</span>
+        </div>
+
+        <div class="title-input-wrap" style="margin-bottom:0">
+          <textarea id="inpProductSubtitle" class="hud-subtitle-input auto-grow" data-single-line="1" rows="1" maxlength="80" placeholder="Короткое назначение (1 строка: для чего станок)" aria-label="Назначение товара"></textarea>
+          <span id="cntProductSubtitle" class="char-count">0/80</span>
+        </div>
+      </div>
+
+      <div id="tabsHudBox" class="state-card tabs-hud-box todo">
+        <div class="tabs-caption-row">
+          <span>Выкл = кнопка скрыта у клиента</span>
+          <span id="tabsDoneSummary">0 / 4</span>
+        </div>
+        <div id="tabsGrid" class="tabs-grid"></div>
+        <div class="scale-bar" aria-hidden="true">
+          <span class="scale-tick major"></span>
+          <span class="scale-tick"></span>
+          <span class="scale-tick major"></span>
+          <span class="scale-tick"></span>
+          <span class="scale-tick major"></span>
+          <span class="scale-tick"></span>
+          <span class="scale-tick major"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Центральная рабочая зона -->
+    <div id="hudMainGrid" class="hud-main-grid"></div>
+
+    <!-- Нижняя полоса HUD: динамические ячейки ТТХ -->
+    <div class="specs-box">
+      <div class="specs-head">
+        <div class="specs-toggles" id="specsToggles"></div>
+        <div class="specs-meta">
+          <span id="specsLimitPill" class="limit-pill">Ячеек: 4 · лимит: до 22 симв. в строке</span>
+          <span id="specsStatusBadge" class="mini-badge todo">Заполнить ТТХ</span>
+        </div>
+      </div>
+      <div id="specsGrid" class="specs-grid"></div>
+    </div>
+
+    <!-- Строка согласования на заводе -->
+    <div class="signoff-bar">
+      <div class="signoff-checks" id="signoffChecks"></div>
+      <div id="auditMeta" class="audit-meta"></div>
+    </div>
+  </section>
+</main>
+
+<input id="inpCoverPhoto" type="file" accept="image/*" style="display:none">
+<input id="inpCadSketch" type="file" accept="image/*" style="display:none">
+<input id="inpCadFiles" type="file" multiple style="display:none">
+<input id="inpJbiPhotos" type="file" accept="image/*" multiple style="display:none">
+
+<!-- Модальное окно JSON -->
+<div id="jsonModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="jsonModalTitle">Структура карточки для автоматической сборки HTML</h3>
+      <button id="btnCloseJson" class="nav-btn" type="button">Закрыть</button>
+    </div>
+    <pre id="jsonModalPre" class="modal-pre"></pre>
+    <div class="modal-foot">
+      <span id="jsonCopyHint" class="field-hint">Эти данные сохраняются в Google Таблице (лист _JSON_База) и готовы для автосборки 3D-каталога.</span>
+      <button id="btnCopyJson" class="nav-btn accent" type="button">Скопировать JSON</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Модальное окно конфликта версий -->
+<div id="conflictModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="conflictModalTitle">
+  <div class="modal-card" style="width:min(520px,95vw)">
+    <div class="modal-head">
+      <h3 id="conflictModalTitle">Карточка обновлена другим пользователем</h3>
+    </div>
+    <div class="modal-body-text">
+      Пока вы редактировали эту карточку, кто-то уже сохранил изменения в Google Таблице. Выберите, как поступить:
+    </div>
+    <div class="modal-foot">
+      <button id="btnConflictTakeServer" class="nav-btn" type="button">Загрузить свежую версию</button>
+      <button id="btnConflictForceSave" class="nav-btn accent" type="button">Перезаписать моими правками</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно удаления карточки -->
+<div id="deleteCardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteCardTitle">
+  <div class="modal-card" style="width:min(480px,95vw)">
+    <div class="modal-head">
+      <h3 id="deleteCardTitle">Удалить карточку товара</h3>
+      <button id="btnCloseDeleteTop" class="nav-btn" type="button">Закрыть</button>
+    </div>
+    <div class="modal-body-text" style="display:flex;flex-direction:column;gap:10px">
+      <div id="deleteCardDesc"></div>
+      <div id="deleteConfirmWrap" style="display:none;flex-direction:column;gap:5px">
+        <input id="inpDeleteConfirm" class="hud-input" placeholder="Введите УДАЛИТЬ" autocomplete="off">
+      </div>
+      <div class="field-hint">Резервная копия удалённой карточки сохраняется в архиве таблицы.</div>
+    </div>
+    <div class="modal-foot">
+      <button id="btnCancelDeleteCard" class="nav-btn" type="button">Отмена</button>
+      <button id="btnConfirmDeleteCard" class="nav-btn danger" type="button">Удалить карточку</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно инструкции для команды -->
+<div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+  <div class="modal-card help-modal-card">
+    <div class="modal-head">
+      <h3 id="helpModalTitle">Инструкция · Как заполнять карточку товара</h3>
+      <button id="btnCloseHelpTop" class="nav-btn" type="button">Закрыть</button>
+    </div>
+    <div class="help-body">
+      <div class="help-section">
+        <div class="help-section-title">1. Что означают цвета</div>
+        <div class="help-traffic-grid">
+          <div class="help-traffic-item todo">
+            <span class="mini-badge todo" style="align-self:flex-start">Заполнить</span>
+            <span>Не заполнено — остались пустые поля или не отмечена передача файла.</span>
+          </div>
+          <div class="help-traffic-item done">
+            <span class="mini-badge done" style="align-self:flex-start">Готово ✓</span>
+            <span>Всё готово — раздел заполнен.</span>
+          </div>
+          <div class="help-traffic-item off">
+            <span class="mini-badge off" style="align-self:flex-start">Скрыто / Выкл</span>
+            <span>Отключено — этой кнопки не будет у покупателя.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-title">2. Порядок работы по шагам</div>
+        <ol class="help-steps">
+          <li><span class="help-step-num">1</span><span><strong>Выберите станок</strong> в списке сверху слева или нажмите оранжевую кнопку <strong>+ Новая карточка</strong>. Лишнюю карточку можно убрать кнопкой <strong>×</strong> в том же списке (с подтверждением).</span></li>
+          <li><span class="help-step-num">2</span><span><strong>Заполните шапку</strong> — название товара и короткое назначение в 1 строку (справа видно ограничение по символам).</span></li>
+          <li><span class="help-step-num">3</span><span><strong>Пройдитесь по вкладкам 360°, CAD, ЖБИ, ВИДЕО.</strong> В <strong>360°</strong> заполняйте крупные планы узлов (кружки 01–05 или список по центру). Если какой-то раздел не нужен — просто снимите с него галочку <strong>ВКЛ</strong>.</span></li>
+          <li><span class="help-step-num">4</span><span><strong>Заполните блок ТТХ внизу:</strong> галочками <strong>01–06</strong> выберите нужное количество ячеек и впишите параметры с единицами измерения.</span></li>
+          <li><span class="help-step-num">5</span><span><strong>Отметки внизу (по желанию)</strong> — нужны для контроля, на какой стадии карточка и кто уже проверил свою часть. Ставить галочки может ответственный за заполнение: отдельно каждому участнику заходить необязательно.</span></li>
+        </ol>
+      </div>
+
+      <div class="help-two-cols">
+        <div class="help-section">
+          <div class="help-section-title">3. Файлы (.stp, чертежи, фото)</div>
+          <div class="help-note">
+            Тяжёлые файлы (<strong>.stp / .step</strong>, ролики) отправляйте как обычно — по почте или в Telegram, а здесь нажмите кнопку <strong>Отправлено</strong> и напишите в комментарии, куда скинули.<br><br>
+            Фото станка, эскиз чертежа и фото ЖБИ можно прикрепить кнопкой или просто вставить скриншот с экрана клавишами <span class="help-kbd">Ctrl+V</span>.
+          </div>
+        </div>
+        <div class="help-section">
+          <div class="help-section-title">4. Как сохранить и вернуться позже</div>
+          <div class="help-note">
+            Отдельной кнопки «Сохранить» нет — всё записывается автоматически через секунду после ввода. Когда вверху горит зелёное <strong>Сохранено ✓</strong>, браузер можно закрывать.<br><br>
+            Чтобы продолжить завтра или в понедельник, просто откройте эту же ссылку (сохраните её в закладки: <span class="help-kbd">Ctrl+D</span>). Если в карточке до вас работал коллега — нажмите <strong>Обновить</strong> вверху.
+          </div>
+        </div>
+      </div>
+
+      <div class="help-contact-box">
+        <div class="help-contact-text">
+          <strong>Возникли вопросы или что-то не получается?</strong><br>
+          Позвоните или напишите — подскажу и помогу разобраться: <strong>Эдуард</strong>
+        </div>
+        <a class="help-phone-link" href="tel:+79215010000">+7 921 501-00-00</a>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="field-hint">Закрыть окно: кнопка справа или клавиша Esc</span>
+      <button id="btnCloseHelpBottom" class="nav-btn accent" type="button">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const __urlParams = new URLSearchParams(window.location.search);
+  const GAS_ACCESS_KEY = (__urlParams.get("key") || "").trim();
+  const GAS_IS_ADMIN = (__urlParams.get("admin") || "").trim() === "1";
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbycNzO0UeSLtaaxnFrVuxWrpi1M5fOYjjQYA5r_HXAgsumeJq-vNa44U4XCj9RM-rCDgg/exec";
+
+  function showAuthDeniedOverlay() {
+    const ov = document.getElementById("authGateOverlay");
+    const box = document.getElementById("authGateBox");
+    const tag = document.getElementById("authGateTag");
+    const title = document.getElementById("authGateTitle");
+    const msg = document.getElementById("authGateMsg");
+    if (ov) ov.style.display = "grid";
+    if (box) {
+      box.style.borderColor = "rgba(217,45,32,0.55)";
+      box.style.textAlign = "left";
+    }
+    if (tag) {
+      tag.textContent = "Доступ закрыт";
+      tag.style.color = "#D92D20";
+      tag.style.background = "rgba(217,45,32,0.1)";
+      tag.style.borderColor = "rgba(217,45,32,0.45)";
+    }
+    if (title) title.textContent = "Неверная или устаревшая ссылка";
+    if (msg) msg.textContent = "Для входа в «Редактор карточки товара» нужна полная ссылка с ключом доступа. Запросите актуальную ссылку у администратора проекта.";
+  }
+
+  function hideAuthGateOverlay() {
+    const ov = document.getElementById("authGateOverlay");
+    if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+  }
+
+  (function setupGasFetchProxy() {
+    window.google = window.google || {};
+    window.google.script = window.google.script || {};
+
+    function createRunner() {
+      let okCb = null;
+      let errCb = null;
+      const runner = {
+        withSuccessHandler(fn) { okCb = fn; return runner; },
+        withFailureHandler(fn) { errCb = fn; return runner; }
+      };
+      ["apiLoadAll", "apiSaveCard", "apiCreateCard", "apiDeleteCard", "apiUploadImage"].forEach(action => {
+        runner[action] = function (...callArgs) {
+          const keyArg = callArgs.length > 0 ? String(callArgs[0] || "") : GAS_ACCESS_KEY;
+          const restArgs = callArgs.slice(1);
+          if (!keyArg) {
+            showAuthDeniedOverlay();
+            if (errCb) errCb(new Error("ACCESS_DENIED"));
+            return;
+          }
+          fetch(GAS_API_URL, {
+            method: "POST",
+            credentials: "omit",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action, key: keyArg, args: restArgs })
+          })
+            .then(r => {
+              if (!r.ok) throw new Error("HTTP_" + r.status);
+              return r.json();
+            })
+            .then(data => {
+              if (data && data.error === "ACCESS_DENIED") {
+                showAuthDeniedOverlay();
+                if (errCb) errCb(new Error("ACCESS_DENIED"));
+                return;
+              }
+              if (action === "apiLoadAll" && data && data.ok) {
+                hideAuthGateOverlay();
+              }
+              if (okCb) okCb(data);
+            })
+            .catch(err => {
+              if (errCb) errCb(err);
+            });
+        };
+      });
+      return runner;
+    }
+
+    Object.defineProperty(window.google.script, "run", {
+      configurable: true,
+      get() { return createRunner(); }
+    });
+  })();
+</script>
+<script>
+(function () {
+  const STORAGE_KEY = "ls3d_mkonstruktor_constructor_v5";
+
+  const SPEC_LIMITS = { 1: 65, 2: 40, 3: 28, 4: 22, 5: 17, 6: 14 };
+
+  const PIN_COORDS = [
+    { x: 22, y: 36 },
+    { x: 50, y: 22 },
+    { x: 78, y: 36 },
+    { x: 74, y: 74 },
+    { x: 26, y: 74 },
+    { x: 50, y: 80 },
+    { x: 14, y: 56 },
+    { x: 86, y: 56 }
+  ];
+
+  function createEmptyCard(indexNum, titleText, iconType) {
+    const id = "card_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    return {
+      id,
+      code: String(indexNum).padStart(2, "0"),
+      iconType: iconType || "cube",
+      coverPhoto: "",
+      title: titleText || "",
+      subtitle: "",
+      activeTab: "360",
+      selectedNodeIndex: 0,
+      modelDelivery: { status: "none", note: "" },
+      nodes: [
+        { enabled: true, paid: false, title: "", specs: [{ name: "", value: "" }], desc: "", note: "" },
+        { enabled: true, paid: false, title: "", specs: [{ name: "", value: "" }], desc: "", note: "" },
+        { enabled: true, paid: false, title: "", specs: [{ name: "", value: "" }], desc: "", note: "" },
+        { enabled: true, paid: false, title: "", specs: [{ name: "", value: "" }], desc: "", note: "" },
+        { enabled: true, paid: false, title: "", specs: [{ name: "", value: "" }], desc: "", note: "" }
+      ],
+      tabs: {
+        "360": { enabled: true },
+        "cad": {
+          enabled: true,
+          dimensionsList: [
+            { name: "Длина", value: "" },
+            { name: "Высота", value: "" },
+            { name: "Ширина", value: "" }
+          ],
+          note: "",
+          sketchPhoto: "",
+          files: [],
+          delivery: { status: "none", note: "" }
+        },
+        "jbi": {
+          enabled: true,
+          productName: "",
+          desc: "",
+          extra360: false,
+          comment: "",
+          photos: [],
+          delivery: { status: "none", note: "" }
+        },
+        "video": { enabled: true, title: "", fragmentNote: "", delivery: { status: "none", note: "" } }
+      },
+      specs: [
+        { enabled: true, label: "МОЩНОСТЬ", value: "" },
+        { enabled: true, label: "НАПРЯЖЕНИЕ", value: "" },
+        { enabled: true, label: "ПРОЛЁТ", value: "" },
+        { enabled: true, label: "МАССА", value: "" },
+        { enabled: false, label: "ГАБАРИТЫ", value: "" },
+        { enabled: false, label: "ПРОИЗВОД.", value: "" }
+      ],
+      signoff: { timur: false, engineer: false, director: false },
+      updatedAt: "Черновик"
+    };
+  }
+
+  function createInitialState() {
+    const card1 = createEmptyCard(1, "", "cube");
+    return {
+      activeCardId: card1.id,
+      cards: [card1]
+    };
+  }
+
+  const UI_PREFS_KEY = "ls3d_mk_ui_prefs_v1";
+  const HAS_GAS = typeof google !== "undefined" && google.script && google.script.run;
+
+  let state = createInitialState();
+  let pickerOpen = false;
+  let serverReady = !HAS_GAS;
+  let activeUploads = 0;
+  const saveTimers = {};
+  const savingCards = {};
+  const dirtyAfterSave = {};
+  const lastSavedSnapshots = {};
+  let conflictCtx = null;
+
+  function loadUiPrefs() {
+    try {
+      const raw = localStorage.getItem(UI_PREFS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveUiPrefs() {
+    try {
+      const card = getCard();
+      localStorage.setItem(UI_PREFS_KEY, JSON.stringify({
+        activeCardId: state.activeCardId,
+        activeTab: card ? card.activeTab : "360",
+        selectedNodeIndex: card ? card.selectedNodeIndex : 0
+      }));
+    } catch (e) {}
+  }
+
+  function setSyncStatus(mode, text) {
+    const pill = document.getElementById("syncStatusPill");
+    if (!pill) return;
+    pill.className = "sync-pill" + (mode ? " " + mode : "");
+    pill.innerHTML = `<span class="sync-pill-dot"></span><span>${esc(text)}</span>`;
+  }
+
+  function isDataUrl(val) {
+    return typeof val === "string" && val.indexOf("data:") === 0;
+  }
+
+  function sanitizeCardForServer(card, prevSnapshot) {
+    const copy = JSON.parse(JSON.stringify(card));
+    if (isDataUrl(copy.coverPhoto)) {
+      copy.coverPhoto = prevSnapshot && !isDataUrl(prevSnapshot.coverPhoto) ? (prevSnapshot.coverPhoto || "") : "";
+    }
+    if (copy.tabs && copy.tabs.cad && isDataUrl(copy.tabs.cad.sketchPhoto)) {
+      const oldSketch = prevSnapshot && prevSnapshot.tabs && prevSnapshot.tabs.cad ? prevSnapshot.tabs.cad.sketchPhoto : "";
+      copy.tabs.cad.sketchPhoto = !isDataUrl(oldSketch) ? (oldSketch || "") : "";
+    }
+    if (copy.tabs && copy.tabs.jbi && Array.isArray(copy.tabs.jbi.photos)) {
+      copy.tabs.jbi.photos = copy.tabs.jbi.photos
+        .filter(ph => ph && !isDataUrl(ph.dataUrl))
+        .map(ph => ({
+          fileId: ph.fileId || "",
+          dataUrl: ph.dataUrl || "",
+          thumbUrl: ph.thumbUrl || "",
+          viewUrl: ph.viewUrl || "",
+          angle: ph.angle || "Вид спереди"
+        }));
+    }
+    return copy;
+  }
+
+  function saveLocalFallback() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadLocalFallback() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.cards) && parsed.cards.length > 0) {
+          state = parsed;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveState(opts) {
+    saveUiPrefs();
+    if (!HAS_GAS) {
+      saveLocalFallback();
+      setSyncStatus("saved", "Локальный предпросмотр");
+      return;
+    }
+    if (!serverReady) return;
+    const card = getCard();
+    if (!card) return;
+    const cardId = card.id;
+    const delay = (opts && typeof opts.delay === "number") ? opts.delay : 900;
+
+    setSyncStatus("saving", "Сохраняю…");
+    if (saveTimers[cardId]) clearTimeout(saveTimers[cardId]);
+    saveTimers[cardId] = setTimeout(() => {
+      delete saveTimers[cardId];
+      flushSaveCard(cardId, false);
+    }, delay);
+  }
+
+  function flushSaveCard(cardId, force) {
+    if (!HAS_GAS || !serverReady) return;
+    if (savingCards[cardId]) {
+      dirtyAfterSave[cardId] = true;
+      return;
+    }
+    const card = state.cards.find(c => c.id === cardId);
+    if (!card) return;
+
+    savingCards[cardId] = true;
+    setSyncStatus("saving", "Сохраняю…");
+    const payload = sanitizeCardForServer(card, lastSavedSnapshots[cardId]);
+
+    google.script.run
+      .withSuccessHandler(res => {
+        savingCards[cardId] = false;
+        if (!res) {
+          setSyncStatus("error", "Ошибка ответа");
+          return;
+        }
+        if (res.conflict) {
+          conflictCtx = { cardId, serverCard: res.serverCard, serverRev: res.serverRev };
+          document.getElementById("conflictModal").classList.add("open");
+          setSyncStatus("error", "Конфликт версий");
+          return;
+        }
+        if (res.ok) {
+          card._rev = res.rev;
+          if (res.updatedAt) card.updatedAt = res.updatedAt;
+          lastSavedSnapshots[cardId] = JSON.parse(JSON.stringify(payload));
+          if (getCard().id === cardId) renderSignoff();
+
+          if (dirtyAfterSave[cardId]) {
+            dirtyAfterSave[cardId] = false;
+            flushSaveCard(cardId, false);
+          } else if (activeUploads === 0 && Object.keys(saveTimers).length === 0) {
+            setSyncStatus("saved", "Сохранено ✓");
+          }
+        }
+      })
+      .withFailureHandler(err => {
+        savingCards[cardId] = false;
+        setSyncStatus("error", "Ошибка сохранения");
+        console.error("GAS save error:", err);
+      })
+      .apiSaveCard(GAS_ACCESS_KEY, payload, card._rev, Boolean(force));
+  }
+
+  function loadAllFromServer() {
+    if (!HAS_GAS) {
+      loadLocalFallback();
+      serverReady = true;
+      setSyncStatus("saved", "Локальный предпросмотр");
+      renderAll();
+      return;
+    }
+    setSyncStatus("saving", "Загрузка из таблицы…");
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.ok || !Array.isArray(res.cards) || res.cards.length === 0) {
+          setSyncStatus("error", "Не удалось загрузить");
+          return;
+        }
+        const prefs = loadUiPrefs();
+        state.cards = res.cards;
+        res.cards.forEach(c => {
+          lastSavedSnapshots[c.id] = JSON.parse(JSON.stringify(c));
+        });
+        const found = state.cards.find(c => c.id === prefs.activeCardId);
+        state.activeCardId = found ? found.id : state.cards[0].id;
+        const active = getCard();
+        if (active && found) {
+          if (prefs.activeTab && active.tabs[prefs.activeTab]) active.activeTab = prefs.activeTab;
+          if (typeof prefs.selectedNodeIndex === "number") active.selectedNodeIndex = prefs.selectedNodeIndex;
+        }
+        serverReady = true;
+        setSyncStatus("saved", "Синхронизировано ✓");
+        renderAll();
+      })
+      .withFailureHandler(err => {
+        setSyncStatus("error", "Ошибка загрузки");
+        console.error("GAS load error:", err);
+      })
+      .apiLoadAll(GAS_ACCESS_KEY);
+  }
+
+  function getCard() {
+    return state.cards.find(c => c.id === state.activeCardId) || state.cards[0];
+  }
+
+  function touchCard(card) {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    card.updatedAt = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+
+  /* ---------- Логика светофора и динамических лимитов ---------- */
+  function isHeaderDone(card) {
+    return card.title.trim().length > 0 && card.subtitle.trim().length > 0;
+  }
+
+  function isNodeDone(node) {
+    if (!node.enabled) return true;
+    return node.title.trim().length > 0 && node.desc.trim().length > 0;
+  }
+
+  function getSpecCharLimit(card) {
+    const n = card.specs.filter(s => s.enabled).length;
+    if (n <= 0) return 0;
+    return SPEC_LIMITS[n] || 14;
+  }
+
+  function isSpecDone(spec, limit) {
+    if (!spec.enabled) return true;
+    const lbl = spec.label.trim();
+    const val = spec.value.trim();
+    return lbl.length > 0 && val.length > 0 && spec.label.length <= limit && spec.value.length <= limit;
+  }
+
+  function isSpecsBlockDone(card) {
+    const enabled = card.specs.filter(s => s.enabled);
+    if (enabled.length === 0) return false;
+    const limit = getSpecCharLimit(card);
+    return enabled.every(sp => isSpecDone(sp, limit));
+  }
+
+  function getTabStatus(card, tabKey) {
+    const t = card.tabs[tabKey];
+    if (!t || !t.enabled) return "off";
+    if (tabKey === "360") {
+      const nodesOk = card.nodes.filter(n => n.enabled).every(isNodeDone);
+      const modelOk = card.modelDelivery.status === "sent";
+      const headerOk = isHeaderDone(card);
+      const specsOk = isSpecsBlockDone(card);
+      return (nodesOk && modelOk && headerOk && specsOk) ? "done" : "todo";
+    }
+    if (tabKey === "cad") {
+      const hasDims = Array.isArray(t.dimensionsList) && t.dimensionsList.some(d => d.name.trim().length > 0 && d.value.trim().length > 0);
+      const hasAttachment = Boolean(t.sketchPhoto) || (Array.isArray(t.files) && t.files.length > 0) || t.delivery.status === "sent";
+      return (hasDims && hasAttachment) ? "done" : "todo";
+    }
+    if (tabKey === "jbi") {
+      return (t.productName.trim().length > 0 && t.desc.trim().length > 0 && t.delivery.status === "sent") ? "done" : "todo";
+    }
+    if (tabKey === "video") {
+      return (t.title.trim().length > 0 && t.delivery.status === "sent") ? "done" : "todo";
+    }
+    return "todo";
+  }
+
+  function getOverallStats(card) {
+    const keys = ["360", "cad", "jbi", "video"];
+    const enabledKeys = keys.filter(k => card.tabs[k].enabled);
+    const doneCount = enabledKeys.filter(k => getTabStatus(card, k) === "done").length;
+    return {
+      doneCount,
+      totalCount: enabledKeys.length,
+      allDone: enabledKeys.length > 0 && doneCount === enabledKeys.length
+    };
+  }
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function autoResizeTextarea(el) {
+    if (!el) return;
+    el.style.height = "0px";
+    const cs = getComputedStyle(el);
+    const borderY = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    const maxH = parseFloat(cs.maxHeight);
+    const targetH = Math.ceil(el.scrollHeight + borderY);
+    if (Number.isFinite(maxH) && targetH > maxH) {
+      el.style.height = maxH + "px";
+      el.style.overflowY = "auto";
+    } else {
+      el.style.height = targetH + "px";
+      el.style.overflowY = "hidden";
+      el.scrollTop = 0;
+    }
+  }
+
+  function resizeAllAutoGrow(root) {
+    (root || document).querySelectorAll("textarea.auto-grow").forEach(autoResizeTextarea);
+  }
+
+  function normalizeSingleLineValue(el) {
+    if (!el || !el.matches || !el.matches('textarea[data-single-line="1"]')) return;
+    if (/[\r\n]/.test(el.value)) {
+      const pos = el.selectionStart;
+      el.value = el.value.replace(/\r?\n/g, " ");
+      if (typeof pos === "number") el.setSelectionRange(pos, pos);
+    }
+  }
+
+  function renderThumbHtml(card) {
+    if (card.coverPhoto) {
+      return `<span class="card-thumb"><img src="${esc(card.coverPhoto)}" ${card.coverThumbUrl ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(card.coverThumbUrl)}';}"` : ""} alt=""></span>`;
+    }
+    if (card.iconType === "portal") {
+      return `<span class="card-thumb"><svg viewBox="0 0 24 18" fill="none" stroke-width="1.8"><path d="M3 16V4h18v12M12 4v8M8 13h8"/></svg></span>`;
+    }
+    if (card.iconType === "hopper") {
+      return `<span class="card-thumb"><svg viewBox="0 0 24 18" fill="none" stroke-width="1.8"><path d="M3 15h18M6 4h12l-2 7H8L6 4zM7 11v4M17 11v4"/></svg></span>`;
+    }
+    return `<span class="card-thumb"><svg viewBox="0 0 24 18" fill="none" stroke-width="1.7"><path d="M12 2l8 4v6l-8 4-8-4V6l8-4zM4 6l8 4 8-4M12 10v6"/></svg></span>`;
+  }
+
+  /* ---------- Рендер верхней панели и шапки ---------- */
+  function renderTopBar() {
+    const card = getCard();
+    const curStats = getOverallStats(card);
+    const btn = document.getElementById("cardPickerBtn");
+    btn.setAttribute("aria-expanded", String(pickerOpen));
+    btn.innerHTML = `
+      ${renderThumbHtml(card)}
+      <span class="status-dot ${curStats.allDone ? "green" : "red"}"></span>
+      <span class="card-picker-label" title="${esc(card.code)} · ${esc(card.title.trim() || "Без названия")}">${esc(card.code)} · ${esc(card.title.trim() || "Без названия")}</span>
+      <span class="card-picker-count">(${curStats.doneCount}/${curStats.totalCount})</span>
+      <span class="card-picker-caret">▾</span>
+    `;
+
+    const menu = document.getElementById("cardPickerMenu");
+    menu.classList.toggle("open", pickerOpen);
+    const canDeleteCard = state.cards.length > 1;
+    menu.innerHTML = state.cards.map(c => {
+      const st = getOverallStats(c);
+      return `
+        <div role="option" tabindex="0" aria-selected="${c.id === card.id}" class="card-picker-option ${c.id === card.id ? "active" : ""}" data-pick-card="${esc(c.id)}">
+          ${renderThumbHtml(c)}
+          <span class="status-dot ${st.allDone ? "green" : "red"}"></span>
+          <span class="card-picker-label" title="${esc(c.code)} · ${esc(c.title.trim() || "Без названия")}">${esc(c.code)} · ${esc(c.title.trim() || "Без названия")}</span>
+          <span class="card-picker-count">${st.doneCount}/${st.totalCount}</span>
+          ${canDeleteCard ? `<button type="button" class="card-del-btn" data-delete-card="${esc(c.id)}" title="Удалить карточку">×</button>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const pill = document.getElementById("globalStatusPill");
+    pill.className = "global-status-pill " + (curStats.allDone ? "done" : "todo");
+    pill.innerHTML = curStats.allDone
+      ? `<span class="status-dot green"></span><span>Карточка заполнена (${curStats.doneCount}/${curStats.totalCount}) ✓</span>`
+      : `<span class="status-dot red"></span><span>Готово ${curStats.doneCount} из ${curStats.totalCount} разделов</span>`;
+  }
+
+  function renderHeader() {
+    const card = getCard();
+    const headerDone = isHeaderDone(card);
+    const box = document.getElementById("headerCardBox");
+    box.className = "state-card header-brand-box " + (headerDone ? "done" : "todo");
+
+    const badge = document.getElementById("headerStatusBadge");
+    badge.className = "mini-badge " + (headerDone ? "done" : "todo");
+    badge.textContent = headerDone ? "Шапка готова ✓" : "Заполнить шапку";
+
+    const tInp = document.getElementById("inpProductTitle");
+    if (document.activeElement !== tInp) tInp.value = card.title;
+    const isLong = card.title.length > 26;
+    tInp.classList.toggle("long-title", isLong);
+    autoResizeTextarea(tInp);
+    const csTitle = getComputedStyle(tInp);
+    const lineH = parseFloat(csTitle.lineHeight) || 28;
+    const padY = (parseFloat(csTitle.paddingTop) || 0) + (parseFloat(csTitle.paddingBottom) || 0);
+    const isMultiline = (tInp.scrollHeight - padY) > lineH * 1.45;
+    if (isMultiline && !isLong) {
+      tInp.classList.add("long-title");
+      autoResizeTextarea(tInp);
+    }
+    const showsTwoLines = isLong || isMultiline;
+
+    const sInp = document.getElementById("inpProductSubtitle");
+    if (document.activeElement !== sInp) sInp.value = card.subtitle;
+    autoResizeTextarea(sInp);
+
+    const c1 = document.getElementById("cntProductTitle");
+    c1.textContent = showsTwoLines ? `${card.title.length}/55 · 2 строки` : `${card.title.length}/55`;
+    c1.classList.toggle("warn", showsTwoLines && card.title.length < 55);
+    c1.classList.toggle("over", card.title.length >= 55);
+
+    const c2 = document.getElementById("cntProductSubtitle");
+    c2.textContent = `${card.subtitle.length}/80`;
+    c2.classList.toggle("over", card.subtitle.length >= 80);
+
+    const tabsMeta = [
+      { key: "360", label: "360°", lock: true },
+      { key: "cad", label: "CAD", lock: false },
+      { key: "jbi", label: "ЖБИ", lock: false },
+      { key: "video", label: "ВИДЕО", lock: false }
+    ];
+    const stats = getOverallStats(card);
+    document.getElementById("tabsDoneSummary").textContent = `${stats.doneCount} / ${stats.totalCount} готово`;
+    const tabsBox = document.getElementById("tabsHudBox");
+    tabsBox.className = "state-card tabs-hud-box " + (stats.allDone ? "done" : "todo");
+
+    document.getElementById("tabsGrid").innerHTML = tabsMeta.map(tm => {
+      const st = getTabStatus(card, tm.key);
+      const isActive = card.activeTab === tm.key;
+      const statusText = st === "done" ? "Готово ✓" : (st === "todo" ? "Заполнить" : "Скрыто");
+      return `
+        <div class="tab-slot ${st} ${isActive ? "active-tab" : ""}" data-tab="${tm.key}">
+          <button class="tab-main-btn" data-select-tab="${tm.key}" type="button">
+            <span class="tab-name">${tm.label}</span>
+            <span class="status-dot ${st === "done" ? "green" : (st === "todo" ? "red" : "")}" style="${st === "off" ? "background:#9aa3ad" : ""}"></span>
+          </button>
+          <div class="tab-controls">
+            <span class="tab-state-txt">${statusText}</span>
+            ${tm.lock ? `<span class="tab-state-txt" style="color:var(--ink-3)">база</span>` : `
+              <label class="switch-mini" title="Включить или выключить вкладку">
+                <input type="checkbox" data-toggle-tab="${tm.key}" ${card.tabs[tm.key].enabled ? "checked" : ""}>
+                <span>${card.tabs[tm.key].enabled ? "ВКЛ" : "ВЫКЛ"}</span>
+              </label>
+            `}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  /* ---------- Упрощённый блок передачи исходников ---------- */
+  function renderDeliveryHtml(targetKey, deliveryObj, titleLabel) {
+    const isSent = deliveryObj.status === "sent";
+    return `
+      <div class="delivery-box ${isSent ? "done" : "todo"}">
+        <div class="delivery-row">
+          <span class="delivery-title">${esc(titleLabel)}</span>
+          <div class="delivery-pills">
+            <button type="button" class="pill-btn ${!isSent ? "active-red" : ""}" data-delivery-target="${targetKey}" data-delivery-status="none">Не отправлено</button>
+            <button type="button" class="pill-btn ${isSent ? "active-green" : ""}" data-delivery-target="${targetKey}" data-delivery-status="sent">Отправлено</button>
+          </div>
+        </div>
+        <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-delivery-note="${targetKey}" placeholder="Комментарий: куда отправили (почта, Telegram, ссылка на Диск)">${esc(deliveryObj.note)}</textarea>
+      </div>
+    `;
+  }
+
+  function getCadCalloutValues(dims) {
+    const list = Array.isArray(dims) ? dims : [];
+    const byName = re => list.find(d => re.test(d.name || ""));
+    const lenItem = byName(/длин|прол/i) || list[0];
+    const heightItem = byName(/высот/i) || list[1];
+    const widthItem = byName(/ширин|глубин/i) || list[2];
+    const used = new Set([lenItem, heightItem, widthItem].filter(Boolean));
+    const extraDims = list.filter(d => !used.has(d) && ((d.name || "").trim() || (d.value || "").trim()));
+    return {
+      lenVal: (lenItem && lenItem.value || "").trim(),
+      heightVal: (heightItem && heightItem.value || "").trim(),
+      widthVal: (widthItem && widthItem.value || "").trim(),
+      extraDims
+    };
+  }
+
+  function renderCadExtraDimsInner(extraDims) {
+    if (!extraDims || !extraDims.length) return "";
+    return `
+      <span class="cad-extra-title">Доп. размеры на чертёж (зафиксировано: ${extraDims.length})</span>
+      <div class="cad-extra-list">
+        ${extraDims.map(d => {
+          const name = (d.name || "").trim() || "Доп. размер";
+          const val = (d.value || "").trim() || "—";
+          return `<span class="cad-extra-chip"><span class="cad-extra-dot"></span><span>${esc(name)}:</span><span class="cad-extra-val">${esc(val)}</span></span>`;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  function getVideoPlayerTitle(card) {
+    const customTitle = (card && card.tabs && card.tabs.video && card.tabs.video.title || "").trim();
+    if (customTitle) return customTitle;
+    const productTitle = (card && card.title || "").trim();
+    if (productTitle) return "Видео: " + productTitle;
+    return "Заголовок видео";
+  }
+
+  /* ---------- Рендер центральной зоны ---------- */
+  function renderMain() {
+    const card = getCard();
+    const grid = document.getElementById("hudMainGrid");
+    const activeTab = card.activeTab;
+
+    grid.classList.remove("tab-mode-single", "tab-mode-split", "video-layout");
+
+    if (activeTab === "360") {
+      const selIdx = Math.min(card.selectedNodeIndex, card.nodes.length - 1);
+      card.selectedNodeIndex = Math.max(0, selIdx);
+      const activeNode = card.nodes[card.selectedNodeIndex];
+
+      // Кружочки для всех включённых узлов в зоне 360°
+      const pinsHtml = card.nodes.map((node, i) => {
+        if (!node.enabled) return "";
+        const coord = PIN_COORDS[i % PIN_COORDS.length];
+        const done = isNodeDone(node);
+        const cls = `stage-pin ${done ? "done" : "todo"} ${i === card.selectedNodeIndex ? "selected" : ""}`;
+        return `<button type="button" class="${cls}" style="left:${coord.x}%;top:${coord.y}%" data-pin-index="${i}" title="${esc(node.title || "Узел " + (i + 1))}">${String(i + 1).padStart(2, "0")}</button>`;
+      }).join("");
+
+      const centerVisualHtml = card.coverPhoto
+        ? `<img class="cover-photo" src="${esc(card.coverPhoto)}" ${card.coverThumbUrl ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(card.coverThumbUrl)}';}"` : ""} alt="Обложка станка">`
+        : `
+          <div class="neutral-stub">
+            <svg viewBox="0 0 260 130" fill="none" stroke="#2d343d" stroke-width="1.4">
+              <ellipse cx="130" cy="76" rx="102" ry="30" stroke-dasharray="5 4" opacity="0.65"/>
+              <ellipse cx="130" cy="76" rx="56" ry="16" stroke="#FF5500" stroke-width="1.6" opacity="0.75"/>
+              <path d="M130 22v64M94 56h72" opacity="0.35"/>
+              <rect x="98" y="40" width="64" height="36" rx="4" fill="rgba(255,255,255,0.55)" stroke="#141518"/>
+              <text x="130" y="62" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#141518" stroke="none">360°</text>
+            </svg>
+            <div class="neutral-stub-title">Зона 3D-модели 360°</div>
+            <div class="neutral-stub-sub">Нейтральная студия · можно прикрепить фото станка</div>
+          </div>
+        `;
+
+      const stageHtml = `
+        <div class="stage-box">
+          <div class="stage-head">
+            <span class="stage-label">Сцена 360° · Узлов выбрано: ${card.nodes.filter(n => n.enabled).length}</span>
+            <div class="stage-head-actions">
+              <button type="button" id="btnUploadCover" class="mini-action-btn">${card.coverPhoto ? "Заменить фото" : "Прикрепить фото (обложка)"}</button>
+              ${card.coverPhoto ? `<button type="button" id="btnRemoveCover" class="mini-action-btn danger">Убрать</button>` : ""}
+              <span class="mini-badge ${card.modelDelivery.status === "sent" ? "done" : "todo"}">${card.modelDelivery.status === "sent" ? "3D-модель передана ✓" : "Нет 3D-модели"}</span>
+            </div>
+          </div>
+          <div class="stage-canvas-wrap">
+            ${centerVisualHtml}
+            ${pinsHtml}
+          </div>
+          ${renderDeliveryHtml("model", card.modelDelivery, "Исходники 3D-модели (.stp / .step) и фото из цеха")}
+        </div>
+      `;
+
+      const nodesRowsHtml = card.nodes.map((node, i) => {
+        const num = String(i + 1).padStart(2, "0");
+        const done = isNodeDone(node);
+        const stCls = !node.enabled ? "off" : (done ? "done" : "todo");
+        const selCls = i === card.selectedNodeIndex ? "selected" : "";
+        const displayTitle = node.title.trim() || (node.enabled ? "Узел не заполнен" : "Узел выключен");
+        const statusIndicator = !node.enabled
+          ? `<span class="mini-badge off">скрыт</span>`
+          : (done ? `<span class="status-dot green" title="Заполнено"></span>` : `<span class="status-dot red" title="Нужно заполнить"></span>`);
+        return `
+          <div class="node-row ${stCls} ${selCls}" data-select-node="${i}">
+            <input type="checkbox" class="node-check" data-toggle-node="${i}" ${node.enabled ? "checked" : ""} title="Включить или выключить узел">
+            <span class="node-num">${num}</span>
+            <span class="node-row-name">${esc(displayTitle)}</span>
+            ${node.paid ? `<span class="node-paid-tag">ДОП</span>` : ""}
+            ${statusIndicator}
+            ${node.paid ? `<button type="button" class="node-del-btn" data-delete-node="${i}" title="Удалить дополнительный узел">×</button>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const nodesColHtml = `
+        <div class="nodes-column">
+          <div class="col-head">
+            <span class="col-title">Крупные планы узлов (до 5 шт. в баз. тарифе)</span>
+            <span class="field-counter">${card.nodes.filter(n => n.enabled).length} вкл</span>
+          </div>
+          <div class="nodes-list">${nodesRowsHtml}</div>
+          <button id="btnAddNode" type="button" class="add-node-btn">
+            <span class="add-node-main">+ Добавить крупный план узла</span>
+            <span class="add-node-sub">Доп. опция (расчёт отдельно)</span>
+          </button>
+        </div>
+      `;
+
+      const nodeDone = isNodeDone(activeNode);
+      const nodeStatusCls = !activeNode.enabled ? "off" : (nodeDone ? "done" : "todo");
+      const nodeBadge = !activeNode.enabled
+        ? `<span class="mini-badge off">Узел скрыт</span>`
+        : (nodeDone ? `<span class="mini-badge done">Окно заполнено ✓</span>` : `<span class="mini-badge todo">Заполнить окно</span>`);
+      const tariffBadge = activeNode.paid
+        ? `<span class="mini-badge paid">Доп. опция (расчёт отдельно)</span>`
+        : `<span class="mini-badge" style="background:rgba(20,21,24,0.08);color:var(--ink-2)">Входит в тариф</span>`;
+
+      const inspectorHtml = `
+        <div class="state-card inspector-panel ${nodeStatusCls}">
+          <div class="inspector-head inspector-head-node">
+            <div class="inspector-node-top">
+              <span class="inspector-kicker">УЗЕЛ ${String(card.selectedNodeIndex + 1).padStart(2, "0")}</span>
+              <div class="inspector-node-badges">
+                ${nodeBadge}
+                ${tariffBadge}
+              </div>
+            </div>
+            <div class="inspector-title" id="inspectorNodeTitle">${esc(activeNode.title.trim() || "Без названия")}</div>
+          </div>
+
+          ${!activeNode.enabled ? `
+            <div class="tab-off-banner" style="margin:auto 0">
+              <span>Этот узел выключен и не попадёт в карточку товара.</span>
+              <button type="button" class="nav-btn accent" data-enable-node="${card.selectedNodeIndex}">Включить узел</button>
+            </div>
+          ` : `
+            <div class="field-block">
+              <div class="field-label-row">
+                <span>Название узла<span class="req-star">*</span></span>
+                <span class="field-counter ${activeNode.title.length >= 60 ? "over" : ""}">${activeNode.title.length}/60</span>
+              </div>
+              <textarea class="hud-input auto-grow ${activeNode.title.trim() ? "" : "empty-req"}" data-single-line="1" rows="1" data-node-field="title" maxlength="60" placeholder="Например: Мотор-редуктор или приводной блок">${esc(activeNode.title)}</textarea>
+            </div>
+
+            <div class="field-block">
+              <div class="field-label-row">
+                <span>Описание узла для покупателя<span class="req-star">*</span></span>
+                <span class="field-counter ${activeNode.desc.length >= 450 ? "over" : ""}">${activeNode.desc.length}/450</span>
+              </div>
+              <textarea class="hud-textarea auto-grow ${activeNode.desc.trim() ? "" : "empty-req"}" data-node-field="desc" maxlength="450" placeholder="Понятным языком для клиента: как устроен узел и в чём его плюс">${esc(activeNode.desc)}</textarea>
+            </div>
+
+            <div class="field-block">
+              <div class="field-label-row">
+                <span>ТТХ узла (необяз.)</span>
+                <button type="button" id="btnAddNodeSpec" class="mini-action-btn">+ Добавить строку</button>
+              </div>
+              <div class="node-specs-list">
+                ${(activeNode.specs || []).map((sp, si) => `
+                  <div class="node-spec-row">
+                    <input class="hud-input" data-node-spec-name="${si}" maxlength="60" value="${esc(sp.name)}" placeholder="Параметр (напр. Мощность)">
+                    <input class="hud-input" data-node-spec-val="${si}" maxlength="60" value="${esc(sp.value)}" placeholder="Значение (напр. 1.5 кВт)">
+                    <button type="button" class="node-del-btn" data-del-node-spec="${si}" title="Удалить строку">×</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="field-block">
+              <div class="field-label-row">
+                <span>Комментарии, пожелания (необяз.)</span>
+              </div>
+              <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-node-field="note" maxlength="160" placeholder="Служебное (покупатель не видит): где искать узел, какой ракурс показать">${esc(activeNode.note)}</textarea>
+            </div>
+          `}
+
+          <div class="inspector-footer">
+            <button id="btnPrevNode" type="button" class="nav-btn">← Предыдущий узел</button>
+            <button id="btnNextNode" type="button" class="nav-btn accent">Следующий узел →</button>
+          </div>
+        </div>
+      `;
+
+      grid.innerHTML = stageHtml + nodesColHtml + inspectorHtml;
+      resizeAllAutoGrow(grid);
+      return;
+    }
+
+    const t = card.tabs[activeTab];
+    const st = getTabStatus(card, activeTab);
+
+    if (!t.enabled) {
+      grid.classList.add("tab-mode-single");
+      const TAB_LABELS = { "360": "360°", cad: "CAD", jbi: "ЖБИ", video: "ВИДЕО" };
+      const tabRusName = TAB_LABELS[activeTab] || activeTab.toUpperCase();
+      grid.innerHTML = `
+        <div class="state-card single-tab-panel">
+          <div class="tab-off-banner">
+            <div>
+              <strong>Вкладка «${tabRusName}» выключена.</strong>
+              <div class="field-hint">В готовой карточке товара эта кнопка будет полностью скрыта от покупателя.</div>
+            </div>
+            <button type="button" class="nav-btn accent" data-enable-tab="${activeTab}">Включить вкладку</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (activeTab === "cad") {
+      grid.classList.add("tab-mode-split");
+      const dims = t.dimensionsList || [];
+      const hasAnyDim = dims.some(d => d.name.trim() && d.value.trim());
+      const { lenVal, heightVal, widthVal, extraDims } = getCadCalloutValues(dims);
+      const filesHtml = (t.files || []).map((f, fi) => `
+        <span class="file-chip">
+          <span>${esc(f.name)} (${esc(f.size)})</span>
+          <button type="button" class="node-del-btn" data-del-cad-file="${fi}" title="Удалить файл">×</button>
+        </span>
+      `).join("");
+
+      grid.innerHTML = `
+        <!-- Слева: Классический чертёж металлоформы в 4 видах или загруженный эскиз -->
+        <div class="single-tab-preview">
+          <div class="stage-head">
+            <span class="stage-label">Схема / картинка размеров CAD</span>
+            <div class="stage-head-actions">
+              <button type="button" id="btnUploadCadSketch" class="mini-action-btn">${t.sketchPhoto ? "Заменить картинку" : "Прикрепить чертёж / эскиз"}</button>
+              ${t.sketchPhoto ? `<button type="button" id="btnRemoveCadSketch" class="mini-action-btn danger">Убрать</button>` : ""}
+            </div>
+          </div>
+          <div class="stage-canvas-wrap" style="padding:8px">
+            ${t.sketchPhoto ? `
+              <img class="cover-photo" src="${esc(t.sketchPhoto)}" ${t.sketchThumbUrl ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(t.sketchThumbUrl)}';}"` : ""} alt="Схема размеров CAD" style="max-height:255px">
+            ` : `
+              <svg viewBox="0 0 440 250" fill="none" stroke="#141518" stroke-width="1.3" style="width:100%;max-height:245px">
+                <!-- Разделитель 4 видов -->
+                <line x1="225" y1="6" x2="225" y2="244" stroke="rgba(20,21,24,0.12)" stroke-dasharray="3 3"/>
+                <line x1="6" y1="125" x2="434" y2="125" stroke="rgba(20,21,24,0.12)" stroke-dasharray="3 3"/>
+
+                <!-- 1. Основной вид (спереди) -->
+                <text x="10" y="13" font-family="monospace" font-size="9.5" font-weight="700" fill="#4a535d" stroke="none">ВИД СПЕРЕДИ</text>
+                <rect x="48" y="42" width="148" height="52" fill="#d8dde3" stroke="#141518"/>
+                <rect x="56" y="48" width="132" height="32" fill="#eef1f4" stroke="#4a535d"/>
+                <line x1="68" y1="94" x2="68" y2="104" stroke-width="2.5"/>
+                <line x1="176" y1="94" x2="176" y2="104" stroke-width="2.5"/>
+                <!-- Выносные оранжевые линии + значения -->
+                <line x1="48" y1="30" x2="196" y2="30" stroke="#FF5500" stroke-width="1.4"/>
+                <line x1="48" y1="25" x2="48" y2="40" stroke="#FF5500"/>
+                <line x1="196" y1="25" x2="196" y2="40" stroke="#FF5500"/>
+                <text id="cadValLen" x="122" y="25" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#FF5500" stroke="none">${esc(lenVal)}</text>
+
+                <line x1="30" y1="42" x2="30" y2="104" stroke="#FF5500" stroke-width="1.4"/>
+                <line x1="25" y1="42" x2="46" y2="42" stroke="#FF5500"/>
+                <line x1="25" y1="104" x2="66" y2="104" stroke="#FF5500"/>
+                <text id="cadValHeight" x="20" y="73" transform="rotate(-90 20 73)" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#FF5500" stroke="none">${esc(heightVal)}</text>
+
+                <!-- 2. Вид сбоку -->
+                <text x="234" y="13" font-family="monospace" font-size="9.5" font-weight="700" fill="#4a535d" stroke="none">ВИД СБОКУ</text>
+                <rect x="275" y="42" width="98" height="52" fill="#d8dde3" stroke="#141518"/>
+                <line x1="275" y1="54" x2="373" y2="54" stroke="#4a535d"/>
+                <line x1="292" y1="94" x2="292" y2="104" stroke-width="2.5"/>
+                <line x1="356" y1="94" x2="356" y2="104" stroke-width="2.5"/>
+                <line x1="275" y1="30" x2="373" y2="30" stroke="#FF5500" stroke-width="1.4"/>
+                <line x1="275" y1="25" x2="275" y2="40" stroke="#FF5500"/>
+                <line x1="373" y1="25" x2="373" y2="40" stroke="#FF5500"/>
+                <text id="cadValWidthSide" x="324" y="25" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#FF5500" stroke="none">${esc(widthVal)}</text>
+
+                <!-- 3. Вид сверху -->
+                <text x="10" y="137" font-family="monospace" font-size="9.5" font-weight="700" fill="#4a535d" stroke="none">ВИД СВЕРХУ</text>
+                <rect x="48" y="158" width="148" height="66" fill="#d8dde3" stroke="#141518"/>
+                <rect x="58" y="168" width="128" height="46" fill="#eef1f4" stroke="#4a535d"/>
+                <line x1="98" y1="158" x2="98" y2="224" stroke="#4a535d" stroke-dasharray="3 2"/>
+                <line x1="144" y1="158" x2="144" y2="224" stroke="#4a535d" stroke-dasharray="3 2"/>
+                <line x1="30" y1="158" x2="30" y2="224" stroke="#FF5500" stroke-width="1.4"/>
+                <line x1="25" y1="158" x2="46" y2="158" stroke="#FF5500"/>
+                <line x1="25" y1="224" x2="46" y2="224" stroke="#FF5500"/>
+                <text id="cadValWidthTop" x="20" y="191" transform="rotate(-90 20 191)" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#FF5500" stroke="none">${esc(widthVal)}</text>
+
+                <!-- 4. Изометрия металлоформы -->
+                <text x="234" y="137" font-family="monospace" font-size="9.5" font-weight="700" fill="#4a535d" stroke="none">ИЗОМЕТРИЯ</text>
+                <polygon points="274,170 342,146 398,166 330,190" fill="#cfd5dc" stroke="#141518"/>
+                <polygon points="274,170 330,190 330,218 274,198" fill="#b4bcc6" stroke="#141518"/>
+                <polygon points="330,190 398,166 398,194 330,218" fill="#9aa3ad" stroke="#141518"/>
+                <polygon points="292,170 340,153 380,167 332,184" fill="#e6eaef" stroke="#4a535d"/>
+                <!-- Высота (слева от изометрии) -->
+                <line x1="262" y1="170" x2="262" y2="198" stroke="#FF5500" stroke-width="1.4"/>
+                <line x1="258" y1="170" x2="272" y2="170" stroke="#FF5500"/>
+                <line x1="258" y1="198" x2="272" y2="198" stroke="#FF5500"/>
+                <text id="cadValIsoHeight" x="252" y="184" transform="rotate(-90 252 184)" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#FF5500" stroke="none">${esc(heightVal)}</text>
+                <!-- Ширина (левая нижняя грань) -->
+                <line x1="274" y1="198" x2="274" y2="208" stroke="#FF5500"/>
+                <line x1="330" y1="218" x2="330" y2="228" stroke="#FF5500"/>
+                <line x1="274" y1="205" x2="330" y2="225" stroke="#FF5500" stroke-width="1.4"/>
+                <text id="cadValIsoWidth" x="297" y="228" transform="rotate(19.6 297 228)" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#FF5500" stroke="none">${esc(widthVal)}</text>
+                <!-- Длина (правая нижняя грань) -->
+                <line x1="398" y1="194" x2="398" y2="204" stroke="#FF5500"/>
+                <line x1="330" y1="225" x2="398" y2="201" stroke="#FF5500" stroke-width="1.4"/>
+                <text id="cadValIsoLen" x="369" y="227" transform="rotate(-19.4 369 227)" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#FF5500" stroke="none">${esc(lenVal)}</text>
+              </svg>
+            `}
+          </div>
+          <div id="cadExtraDimsWrap" class="cad-extra-dims ${extraDims.length ? "" : "is-empty"}">
+            ${renderCadExtraDimsInner(extraDims)}
+          </div>
+        </div>
+
+        <!-- Справа: Поля заполнения -->
+        <div class="state-card tab-form-panel ${st}">
+          <div class="inspector-head">
+            <div class="inspector-title-wrap">
+              <span class="inspector-title">ВКЛАДКА CAD · ГАБАРИТНЫЙ ЧЕРТЁЖ</span>
+              <span class="mini-badge ${st}">${st === "done" ? "Раздел заполнен ✓" : "Заполнить раздел"}</span>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row">
+              <span>Размеры оборудования (добавьте нужные)<span class="req-star">*</span></span>
+              <button type="button" id="btnAddCadDim" class="mini-action-btn">+ Добавить размер</button>
+            </div>
+            <div class="dim-list">
+              ${dims.map((d, di) => `
+                <div class="dim-row">
+                  <input class="hud-input ${!hasAnyDim && di === 0 ? "empty-req" : ""}" data-cad-dim-name="${di}" value="${esc(d.name)}" placeholder="Размер ${di + 1} (напр. Ширина)">
+                  <input class="hud-input ${!hasAnyDim && di === 0 ? "empty-req" : ""}" data-cad-dim-val="${di}" value="${esc(d.value)}" placeholder="Значение (напр. 2100 мм)">
+                  ${dims.length > 1 ? `<button type="button" class="node-del-btn" data-del-cad-dim="${di}" title="Удалить размер">×</button>` : `<span></span>`}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-label-row"><span>Комментарии, пожелания (необяз.)</span></div>
+            <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-tab-field="cad.note" placeholder="Любые пояснения для конструктора или по схеме">${esc(t.note)}</textarea>
+          </div>
+
+          <div class="delivery-box ${(t.delivery.status === "sent" || (t.files && t.files.length > 0) || t.sketchPhoto) ? "done" : "todo"}">
+            <div class="delivery-row">
+              <span class="delivery-title">Прикрепить чертёж и доп. файлы (.dwg / .pdf / фото)</span>
+              <div class="delivery-pills">
+                <button type="button" id="btnUploadCadFiles" class="mini-action-btn">+ Выбрать файлы</button>
+                <button type="button" class="pill-btn ${t.delivery.status !== "sent" ? "active-red" : ""}" data-delivery-target="cad" data-delivery-status="none">Не отправлено</button>
+                <button type="button" class="pill-btn ${t.delivery.status === "sent" ? "active-green" : ""}" data-delivery-target="cad" data-delivery-status="sent">Отправлено</button>
+              </div>
+            </div>
+            <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-delivery-note="cad" placeholder="Комментарий или ссылка, если файлы отправлены отдельно">${esc(t.delivery.note)}</textarea>
+            ${filesHtml ? `<div class="file-chip-list">${filesHtml}</div>` : ""}
+          </div>
+        </div>
+      `;
+      resizeAllAutoGrow(grid);
+    } else if (activeTab === "jbi") {
+      grid.classList.add("tab-mode-split");
+      const angles = ["Вид спереди", "Вид сбоку", "Вид сверху", "Общий вид", "Другой ракурс"];
+      const photos = t.photos || [];
+      grid.innerHTML = `
+        <!-- Слева: Картинка бетонного изделия или загруженные ракурсы -->
+        <div class="single-tab-preview ${t.extra360 ? "extra360-on" : ""}">
+          <div class="stage-head">
+            <span class="stage-label">Изображения готового ЖБИ-изделия</span>
+            <div class="stage-head-actions">
+              ${t.extra360 ? `<span class="mini-badge paid">360° АКТИВНО</span>` : ""}
+              <button type="button" id="btnUploadJbiPhotos" class="mini-action-btn">+ Прикрепить фото ЖБИ</button>
+            </div>
+          </div>
+          <div class="stage-canvas-wrap" style="padding:10px;${photos.length ? "align-items:flex-start" : ""}">
+            ${photos.length > 0 ? `
+              <div class="jbi-photos-grid">
+                ${photos.map((ph, pi) => `
+                  <div class="jbi-photo-card">
+                    <img src="${esc(ph.dataUrl)}" ${ph.thumbUrl ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(ph.thumbUrl)}';}"` : ""} alt="">
+                    <select class="jbi-angle-select" data-jbi-angle="${pi}">
+                      ${angles.map(a => `<option value="${a}" ${ph.angle === a ? "selected" : ""}>${a}</option>`).join("")}
+                    </select>
+                    <button type="button" class="mini-action-btn danger" data-del-jbi-photo="${pi}">Удалить</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `
+              <div class="neutral-stub" style="margin:auto 0">
+                <svg viewBox="0 0 240 148" fill="none" stroke="#2d343d" stroke-width="1.6" style="width:225px;opacity:0.96">
+                  ${t.extra360 ? `
+                    <!-- Оранжевая орбита вращения 360° вокруг ЖБИ -->
+                    <ellipse cx="120" cy="86" rx="102" ry="34" stroke="#FF5500" stroke-width="1.8" stroke-dasharray="6 4"/>
+                    <path d="M22 76l-5 11 11 2" stroke="#FF5500" stroke-width="1.8" fill="none"/>
+                    <path d="M218 96l5-11-11-2" stroke="#FF5500" stroke-width="1.8" fill="none"/>
+                  ` : ""}
+                  <!-- Серый бетонный блок с тенями граней -->
+                  <polygon points="48,48 120,24 192,48 120,72" fill="#c5cbd1" stroke="#2d343d"/>
+                  <polygon points="48,48 120,72 120,114 48,90" fill="#9ea6ae" stroke="#2d343d"/>
+                  <polygon points="120,72 192,48 192,90 120,114" fill="#7c858f" stroke="#2d343d"/>
+                  <circle cx="94" cy="48" r="3.2" fill="#4a535d" stroke="none"/>
+                  <circle cx="146" cy="48" r="3.2" fill="#4a535d" stroke="none"/>
+                  ${t.extra360 ? `
+                    <rect x="96" y="114" width="48" height="19" rx="9.5" fill="#FF5500" stroke="none"/>
+                    <text x="120" y="127" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#ffffff" stroke="none">360°</text>
+                  ` : ""}
+                </svg>
+                <div class="neutral-stub-title">${t.extra360 ? "Бетонное изделие · вращение 360° (доп. опция)" : "Бетонное изделие (ЖБИ)"}</div>
+                <div class="neutral-stub-sub">${t.extra360 ? "Покупатель сможет крутить ЖБИ на 360° — для сборки понадобится .stp модель" : "Нейтральная схема · можно прикрепить фото с разных ракурсов"}</div>
+              </div>
+            `}
+          </div>
+          <div class="field-hint">Если для этого станка вкладка ЖБИ не нужна — её можно выключить сверху.</div>
+        </div>
+
+        <!-- Справа: Описание + опция 360 + комментарии + отметка .stp -->
+        <div class="state-card tab-form-panel ${st}">
+          <div class="inspector-head">
+            <div class="inspector-title-wrap">
+              <span class="inspector-title">ВКЛАДКА ЖБИ · КОНЕЧНОЕ ИЗДЕЛИЕ</span>
+              <span class="mini-badge ${st}">${st === "done" ? "Раздел заполнен ✓" : "Заполнить раздел"}</span>
+            </div>
+          </div>
+          <div class="field-block">
+            <div class="field-label-row"><span>Название ЖБИ-изделия на выходе<span class="req-star">*</span></span></div>
+            <textarea class="hud-input auto-grow ${t.productName.trim() ? "" : "empty-req"}" data-single-line="1" rows="1" data-tab-field="jbi.productName" placeholder="Например: Плита перекрытия или дорожный блок «Джерси»">${esc(t.productName)}</textarea>
+          </div>
+          <div class="field-block">
+            <div class="field-label-row">
+              <span>Короткое описание готового изделия<span class="req-star">*</span></span>
+              <span class="field-counter">${t.desc.length}/220</span>
+            </div>
+            <textarea class="hud-textarea auto-grow ${t.desc.trim() ? "" : "empty-req"}" data-tab-field="jbi.desc" maxlength="220" placeholder="Какой продукт получает покупатель станка, качество поверхности, типоразмеры">${esc(t.desc)}</textarea>
+          </div>
+          <div class="field-block">
+            <div class="field-label-row"><span>Комментарии, пожелания (необяз.)</span></div>
+            <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-tab-field="jbi.comment" placeholder="Пожелания по подаче изделия или пояснения для 3D">${esc(t.comment || "")}</textarea>
+          </div>
+          <label class="extra-option-box">
+            <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#92400e">
+              <input type="checkbox" id="chkJbiExtra360" ${t.extra360 ? "checked" : ""}>
+              <span>Сделать бетонное изделие с поворотом 360°</span>
+            </span>
+            <span class="mini-badge paid">Доп. опция (расчёт отдельно)</span>
+          </label>
+          ${renderDeliveryHtml("jbi", t.delivery, "Отправка 3D-файла (.stp / .step) или фото бетонного изделия")}
+        </div>
+      `;
+      resizeAllAutoGrow(grid);
+    } else if (activeTab === "video") {
+      grid.classList.add("tab-mode-split", "video-layout");
+      const videoPosterHtml = card.coverPhoto
+        ? `<img class="video-player-poster" src="${esc(card.coverPhoto)}" ${card.coverThumbUrl ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(card.coverThumbUrl)}';}"` : ""} alt=""><div class="video-player-scrim"></div>`
+        : "";
+      grid.innerHTML = `
+        <div class="state-card tab-form-panel ${st}">
+          <div class="inspector-head">
+            <div class="inspector-title-wrap">
+              <span class="inspector-title">ВКЛАДКА ВИДЕО</span>
+              <span class="mini-badge ${st}">${st === "done" ? "Раздел заполнен ✓" : "Заполнить раздел"}</span>
+            </div>
+          </div>
+          <div class="field-block">
+            <div class="field-label-row"><span>Заголовок ролика<span class="req-star">*</span></span></div>
+            <textarea class="hud-input auto-grow ${t.title.trim() ? "" : "empty-req"}" data-single-line="1" rows="1" data-tab-field="video.title" placeholder="Например: Работа заглаживателя на заводе">${esc(t.title)}</textarea>
+          </div>
+          <div class="field-block">
+            <div class="field-label-row"><span>Комментарии, пожелания (необяз.)</span></div>
+            <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-tab-field="video.fragmentNote" placeholder="Например: проход каретки крупно, без титров">${esc(t.fragmentNote)}</textarea>
+          </div>
+          ${renderDeliveryHtml("video", t.delivery, "Передача исходного видеоролика")}
+        </div>
+        <div class="single-tab-preview">
+          <div class="stage-head">
+            <span class="stage-label">Видеоплеер</span>
+            <span class="field-hint">Зацикленный показ, звук по умолчанию 50%</span>
+          </div>
+          <div class="video-player-stage">
+            ${videoPosterHtml}
+            <div class="video-player-overlay">
+              <div class="video-player-play">▶</div>
+              <div id="videoPlayerTitle" class="video-player-title">${esc(getVideoPlayerTitle(card))}</div>
+            </div>
+          </div>
+          <div class="field-hint">Если видео ещё не снято — выключите вкладку сверху, кнопка скроется у клиента.</div>
+        </div>
+      `;
+      resizeAllAutoGrow(grid);
+    }
+  }
+
+  /* ---------- Динамические ТТХ ---------- */
+  function renderSpecs() {
+    const card = getCard();
+    const enabledCount = card.specs.filter(s => s.enabled).length;
+    const limit = getSpecCharLimit(card);
+    const allOk = isSpecsBlockDone(card);
+
+    document.getElementById("specsToggles").innerHTML = `
+      <span class="col-title">ТТХ · Показать ячейки:</span>
+      ${card.specs.map((sp, i) => `
+        <label class="spec-chip ${sp.enabled ? "active" : ""}">
+          <input type="checkbox" data-toggle-spec="${i}" ${sp.enabled ? "checked" : ""}>
+          <span>0${i + 1}</span>
+        </label>
+      `).join("")}
+    `;
+
+    document.getElementById("specsLimitPill").textContent = enabledCount > 0
+      ? `Ячеек: ${enabledCount} · лимит: до ${limit} симв. в строке`
+      : "Включите от 1 до 6 ячеек";
+
+    const badge = document.getElementById("specsStatusBadge");
+    badge.className = "mini-badge " + (allOk ? "done" : "todo");
+    badge.textContent = allOk ? "ТТХ заполнены ✓" : "Заполнить ТТХ";
+
+    const specsGrid = document.getElementById("specsGrid");
+    if (enabledCount === 0) {
+      specsGrid.style.gridTemplateColumns = "1fr";
+      specsGrid.innerHTML = `<div class="specs-empty-msg">Все ячейки ТТХ выключены — включите от 1 до 6 ячеек выше.</div>`;
+      return;
+    }
+
+    specsGrid.style.gridTemplateColumns = `repeat(${enabledCount}, minmax(0, 1fr))`;
+    specsGrid.innerHTML = card.specs.map((sp, i) => {
+      if (!sp.enabled) return "";
+      const ok = isSpecDone(sp, limit);
+      const overLabel = sp.label.length > limit;
+      const overVal = sp.value.length > limit;
+
+      return `
+        <div class="spec-cell ${ok ? "done" : "todo"}" data-spec-cell="${i}">
+          <div class="spec-cell-top">
+            <span>ТТХ 0${i + 1}</span>
+          </div>
+          <div class="spec-field-wrap">
+            <input class="spec-input-label" data-spec-label="${i}" maxlength="80" value="${esc(sp.label)}" placeholder="ПАРАМЕТР">
+            <span class="spec-line-count ${overLabel ? "over" : ""}" data-spec-label-cnt="${i}">${sp.label.length}/${limit}</span>
+          </div>
+          <div class="spec-field-wrap">
+            <input class="spec-input-val" data-spec-val="${i}" maxlength="80" value="${esc(sp.value)}" placeholder="ЗНАЧЕНИЕ">
+            <span class="spec-line-count ${overVal ? "over" : ""}" data-spec-val-cnt="${i}">${sp.value.length}/${limit}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderSignoff() {
+    const card = getCard();
+    const items = [
+      { key: "timur", label: "Тимур (названия и описания)" },
+      { key: "engineer", label: "Конструктор (ТТХ и 3D-модель)" },
+      { key: "director", label: "Артём Валерьевич (утверждено в работу)" }
+    ];
+    document.getElementById("signoffChecks").innerHTML = items.map(it => {
+      const checked = Boolean(card.signoff[it.key]);
+      return `
+        <label class="signoff-item ${checked ? "checked" : ""}">
+          <input type="checkbox" data-signoff="${it.key}" ${checked ? "checked" : ""}>
+          <span>${it.label}</span>
+        </label>
+      `;
+    }).join("");
+    document.getElementById("auditMeta").textContent = `Последнее изменение: ${card.updatedAt}`;
+  }
+
+  function renderAll(opts) {
+    renderTopBar();
+    renderHeader();
+    if (!opts || !opts.skipMain) renderMain();
+    if (!opts || !opts.skipSpecs) renderSpecs();
+    renderSignoff();
+  }
+
+  /* ---------- Сжатие фото до <= 900px и загрузка на Google Диск ---------- */
+  function compressImageFile(file, cb) {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 900;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const cv = document.createElement("canvas");
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        cb(cv.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadImageToGas(card, kind, dataUrl, onUploaded) {
+    if (!HAS_GAS) {
+      saveState({ delay: 150 });
+      return;
+    }
+    const parts = dataUrl.split(",");
+    const base64 = parts[1] || "";
+    const mimeMatch = (parts[0] || "").match(/data:([^;]+);/);
+    const mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
+
+    activeUploads += 1;
+    setSyncStatus("saving", "Загружаю фото на Диск…");
+    google.script.run
+      .withSuccessHandler(res => {
+        activeUploads = Math.max(0, activeUploads - 1);
+        if (res && res.ok) {
+          onUploaded(res);
+          touchCard(card);
+          renderAll();
+          flushSaveCard(card.id, false);
+        } else {
+          setSyncStatus("error", "Ошибка загрузки фото");
+        }
+      })
+      .withFailureHandler(err => {
+        activeUploads = Math.max(0, activeUploads - 1);
+        setSyncStatus("error", "Ошибка загрузки фото");
+        console.error("Upload error:", err);
+      })
+      .apiUploadImage(GAS_ACCESS_KEY, {
+        cardId: card.id,
+        cardCode: card.code,
+        cardTitle: card.title,
+        kind: kind,
+        mimeType: mimeType,
+        base64: base64
+      });
+  }
+
+  document.getElementById("inpCadSketch").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressImageFile(file, dataUrl => {
+      const card = getCard();
+      card.tabs.cad.sketchPhoto = dataUrl;
+      touchCard(card);
+      renderAll();
+      uploadImageToGas(card, "cad_sketch", dataUrl, res => {
+        card.tabs.cad.sketchPhoto = res.imgUrl;
+        card.tabs.cad.sketchThumbUrl = res.thumbUrl;
+        card.tabs.cad.sketchViewUrl = res.viewUrl;
+      });
+    });
+    e.target.value = "";
+  });
+
+  document.getElementById("inpCadFiles").addEventListener("change", e => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const card = getCard();
+    card.tabs.cad.files = card.tabs.cad.files || [];
+    for (const f of files) {
+      const sizeKb = Math.max(1, Math.round(f.size / 1024));
+      const sizeTxt = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} МБ` : `${sizeKb} КБ`;
+      card.tabs.cad.files.push({ name: f.name, size: sizeTxt });
+    }
+    touchCard(card);
+    saveState({ delay: 200 });
+    renderAll();
+    e.target.value = "";
+  });
+
+  document.getElementById("inpJbiPhotos").addEventListener("change", e => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const card = getCard();
+    card.tabs.jbi.photos = card.tabs.jbi.photos || [];
+    files.forEach((f, idx) => {
+      compressImageFile(f, dataUrl => {
+        const photoEntry = { dataUrl, thumbUrl: "", viewUrl: "", fileId: "", angle: "Вид спереди" };
+        card.tabs.jbi.photos.push(photoEntry);
+        touchCard(card);
+        renderAll();
+        uploadImageToGas(card, "jbi_" + (idx + 1), dataUrl, res => {
+          photoEntry.fileId = res.fileId;
+          photoEntry.dataUrl = res.imgUrl;
+          photoEntry.thumbUrl = res.thumbUrl;
+          photoEntry.viewUrl = res.viewUrl;
+        });
+      });
+    });
+    e.target.value = "";
+  });
+
+  document.getElementById("inpCoverPhoto").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressImageFile(file, dataUrl => {
+      const card = getCard();
+      card.coverPhoto = dataUrl;
+      touchCard(card);
+      renderAll();
+      uploadImageToGas(card, "cover", dataUrl, res => {
+        card.coverPhoto = res.imgUrl;
+        card.coverThumbUrl = res.thumbUrl;
+        card.coverViewUrl = res.viewUrl;
+      });
+    });
+    e.target.value = "";
+  });
+
+  document.addEventListener("paste", e => {
+    const card = getCard();
+    if (card.activeTab !== "360") return;
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type && item.type.startsWith("image/")) {
+        const file = item.getAsFile();
+        if (file) {
+          e.preventDefault();
+          compressImageFile(file, dataUrl => {
+            card.coverPhoto = dataUrl;
+            touchCard(card);
+            renderAll();
+            uploadImageToGas(card, "cover", dataUrl, res => {
+              card.coverPhoto = res.imgUrl;
+              card.coverThumbUrl = res.thumbUrl;
+              card.coverViewUrl = res.viewUrl;
+            });
+          });
+        }
+        break;
+      }
+    }
+  });
+
+  /* ---------- События шапки и модалки ---------- */
+  document.getElementById("cardPickerBtn").addEventListener("click", e => {
+    e.stopPropagation();
+    pickerOpen = !pickerOpen;
+    renderTopBar();
+  });
+
+  document.getElementById("btnNewCard").addEventListener("click", () => {
+    const nextNum = state.cards.length + 1;
+    const newCard = createEmptyCard(nextNum, "", "cube");
+    touchCard(newCard);
+    pickerOpen = false;
+    if (!HAS_GAS) {
+      state.cards.push(newCard);
+      state.activeCardId = newCard.id;
+      saveState({ delay: 100 });
+      renderAll();
+      return;
+    }
+    setSyncStatus("saving", "Создаю карточку…");
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.ok && res.card) {
+          state.cards = Array.isArray(res.cards) ? res.cards : [...state.cards, res.card];
+          state.activeCardId = res.card.id;
+          lastSavedSnapshots[res.card.id] = JSON.parse(JSON.stringify(res.card));
+          saveUiPrefs();
+          setSyncStatus("saved", "Сохранено ✓");
+          renderAll();
+        } else {
+          setSyncStatus("error", "Ошибка создания");
+        }
+      })
+      .withFailureHandler(err => {
+        setSyncStatus("error", "Ошибка создания");
+        console.error("Create card error:", err);
+      })
+      .apiCreateCard(GAS_ACCESS_KEY, sanitizeCardForServer(newCard));
+  });
+
+  document.getElementById("btnSyncReload").addEventListener("click", () => {
+    if (!GAS_ACCESS_KEY) {
+    showAuthDeniedOverlay();
+  } else {
+    loadAllFromServer();
+  }
+  });
+
+  document.getElementById("btnConflictTakeServer").addEventListener("click", () => {
+    document.getElementById("conflictModal").classList.remove("open");
+    if (conflictCtx && conflictCtx.serverCard) {
+      const idx = state.cards.findIndex(c => c.id === conflictCtx.cardId);
+      if (idx >= 0) {
+        state.cards[idx] = conflictCtx.serverCard;
+        lastSavedSnapshots[conflictCtx.cardId] = JSON.parse(JSON.stringify(conflictCtx.serverCard));
+      }
+      conflictCtx = null;
+      setSyncStatus("saved", "Обновлено с сервера ✓");
+      renderAll();
+    } else {
+      conflictCtx = null;
+      loadAllFromServer();
+    }
+  });
+
+  document.getElementById("btnConflictForceSave").addEventListener("click", () => {
+    document.getElementById("conflictModal").classList.remove("open");
+    if (conflictCtx) {
+      const id = conflictCtx.cardId;
+      conflictCtx = null;
+      flushSaveCard(id, true);
+    }
+  });
+
+  window.addEventListener("beforeunload", e => {
+    const hasPending = activeUploads > 0 || Object.keys(saveTimers).length > 0 || Object.values(savingCards).some(Boolean);
+    if (hasPending) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  document.getElementById("btnShowJson").addEventListener("click", () => {
+    const card = getCard();
+    const limit = getSpecCharLimit(card);
+    const payload = {
+      id: card.id,
+      code: card.code,
+      title: card.title,
+      subtitle: card.subtitle,
+      hasCoverPhoto: Boolean(card.coverPhoto),
+      readyStats: getOverallStats(card),
+      modelDelivery: card.modelDelivery,
+      hotspots: card.nodes.filter(n => n.enabled).map((n, idx) => ({
+        index: idx + 1,
+        paidExtraOption: n.paid,
+        title: n.title,
+        specs: (n.specs || []).filter(sp => sp.name.trim() || sp.value.trim()),
+        desc: n.desc,
+        note3d: n.note
+      })),
+      tabs: {
+        view360: card.tabs["360"].enabled,
+        cad: card.tabs.cad.enabled ? card.tabs.cad : null,
+        jbi: card.tabs.jbi.enabled ? card.tabs.jbi : null,
+        video: card.tabs.video.enabled ? card.tabs.video : null
+      },
+      specsLimitPerCell: limit,
+      specs: card.specs.filter(s => s.enabled).map(s => ({ label: s.label, value: s.value })),
+      signoff: card.signoff,
+      updatedAt: card.updatedAt
+    };
+    document.getElementById("jsonModalPre").textContent = JSON.stringify(payload, null, 2);
+    document.getElementById("jsonModal").classList.add("open");
+  });
+
+  document.getElementById("btnCloseJson").addEventListener("click", () => {
+    document.getElementById("jsonModal").classList.remove("open");
+  });
+
+  document.getElementById("btnCopyJson").addEventListener("click", () => {
+    const txt = document.getElementById("jsonModalPre").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(() => {});
+    }
+    const hint = document.getElementById("jsonCopyHint");
+    hint.textContent = "JSON скопирован в буфер обмена ✓";
+    setTimeout(() => {
+      hint.textContent = "Эти данные сохраняются в Google Таблице (лист _JSON_База) и готовы для автосборки 3D-каталога.";
+    }, 2200);
+  });
+
+  document.getElementById("inpProductTitle").addEventListener("input", e => {
+    normalizeSingleLineValue(e.target);
+    const card = getCard();
+    card.title = e.target.value;
+    touchCard(card);
+    saveState();
+    renderAll({ skipMain: true, skipSpecs: true });
+    const videoTitleEl = document.getElementById("videoPlayerTitle");
+    if (videoTitleEl) videoTitleEl.textContent = getVideoPlayerTitle(card);
+  });
+
+  document.getElementById("inpProductSubtitle").addEventListener("input", e => {
+    normalizeSingleLineValue(e.target);
+    const card = getCard();
+    card.subtitle = e.target.value;
+    touchCard(card);
+    saveState();
+    renderAll({ skipMain: true, skipSpecs: true });
+  });
+
+  /* ---------- Делегирование кликов ---------- */
+  document.addEventListener("click", e => {
+    const card = getCard();
+
+    const delCardBtn = e.target.closest("[data-delete-card]");
+    if (delCardBtn) {
+      e.stopPropagation();
+      pickerOpen = false;
+      renderTopBar();
+      openDeleteCardModal(delCardBtn.dataset.deleteCard);
+      return;
+    }
+
+    const pickOpt = e.target.closest("[data-pick-card]");
+    if (pickOpt) {
+      state.activeCardId = pickOpt.dataset.pickCard;
+      pickerOpen = false;
+      saveUiPrefs();
+      renderAll();
+      return;
+    }
+
+    if (pickerOpen && !e.target.closest("#cardPicker")) {
+      pickerOpen = false;
+      renderTopBar();
+    }
+
+    if (e.target.closest("#btnUploadCover")) {
+      document.getElementById("inpCoverPhoto").click();
+      return;
+    }
+    if (e.target.closest("#btnRemoveCover")) {
+      card.coverPhoto = "";
+      card.coverThumbUrl = "";
+      card.coverViewUrl = "";
+      touchCard(card);
+      saveState({ delay: 250 });
+      renderAll();
+      return;
+    }
+    if (e.target.closest("#btnUploadCadSketch")) {
+      document.getElementById("inpCadSketch").click();
+      return;
+    }
+    if (e.target.closest("#btnRemoveCadSketch")) {
+      card.tabs.cad.sketchPhoto = "";
+      card.tabs.cad.sketchThumbUrl = "";
+      card.tabs.cad.sketchViewUrl = "";
+      touchCard(card);
+      saveState({ delay: 250 });
+      renderAll();
+      return;
+    }
+    if (e.target.closest("#btnUploadCadFiles")) {
+      document.getElementById("inpCadFiles").click();
+      return;
+    }
+    const delCadFile = e.target.closest("[data-del-cad-file]");
+    if (delCadFile) {
+      card.tabs.cad.files.splice(Number(delCadFile.dataset.delCadFile), 1);
+      touchCard(card);
+      saveState();
+      renderAll();
+      return;
+    }
+    if (e.target.closest("#btnAddCadDim")) {
+      card.tabs.cad.dimensionsList.push({ name: "", value: "" });
+      touchCard(card);
+      saveState();
+      renderAll();
+      return;
+    }
+    const delCadDim = e.target.closest("[data-del-cad-dim]");
+    if (delCadDim) {
+      if (card.tabs.cad.dimensionsList.length > 1) {
+        card.tabs.cad.dimensionsList.splice(Number(delCadDim.dataset.delCadDim), 1);
+        touchCard(card);
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+    if (e.target.closest("#btnUploadJbiPhotos")) {
+      document.getElementById("inpJbiPhotos").click();
+      return;
+    }
+    const delJbiPhoto = e.target.closest("[data-del-jbi-photo]");
+    if (delJbiPhoto) {
+      card.tabs.jbi.photos.splice(Number(delJbiPhoto.dataset.delJbiPhoto), 1);
+      touchCard(card);
+      saveState();
+      renderAll();
+      return;
+    }
+
+    const tabBtn = e.target.closest("[data-select-tab]");
+    if (tabBtn) {
+      card.activeTab = tabBtn.dataset.selectTab;
+      saveUiPrefs();
+      renderAll();
+      return;
+    }
+
+    const enableTabBtn = e.target.closest("[data-enable-tab]");
+    if (enableTabBtn) {
+      const k = enableTabBtn.dataset.enableTab;
+      card.tabs[k].enabled = true;
+      touchCard(card);
+      saveState();
+      renderAll();
+      return;
+    }
+
+    const pinBtn = e.target.closest("[data-pin-index]");
+    if (pinBtn) {
+      card.selectedNodeIndex = Number(pinBtn.dataset.pinIndex);
+      saveUiPrefs();
+      renderMain();
+      return;
+    }
+
+    const delNodeBtn = e.target.closest("[data-delete-node]");
+    if (delNodeBtn) {
+      e.stopPropagation();
+      const idx = Number(delNodeBtn.dataset.deleteNode);
+      if (card.nodes[idx] && card.nodes[idx].paid) {
+        card.nodes.splice(idx, 1);
+        card.selectedNodeIndex = Math.max(0, Math.min(card.selectedNodeIndex, card.nodes.length - 1));
+        touchCard(card);
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+
+    const selectNodeRow = e.target.closest("[data-select-node]");
+    if (selectNodeRow && !e.target.matches("input")) {
+      card.selectedNodeIndex = Number(selectNodeRow.dataset.selectNode);
+      saveUiPrefs();
+      renderMain();
+      return;
+    }
+
+    const enableNodeBtn = e.target.closest("[data-enable-node]");
+    if (enableNodeBtn) {
+      const idx = Number(enableNodeBtn.dataset.enableNode);
+      card.nodes[idx].enabled = true;
+      touchCard(card);
+      saveState();
+      renderAll();
+      return;
+    }
+
+    if (e.target.closest("#btnAddNodeSpec")) {
+      const activeNode = card.nodes[card.selectedNodeIndex];
+      activeNode.specs = activeNode.specs || [];
+      activeNode.specs.push({ name: "", value: "" });
+      touchCard(card);
+      saveState();
+      renderMain();
+      return;
+    }
+
+    const delNodeSpec = e.target.closest("[data-del-node-spec]");
+    if (delNodeSpec) {
+      const activeNode = card.nodes[card.selectedNodeIndex];
+      const si = Number(delNodeSpec.dataset.delNodeSpec);
+      activeNode.specs.splice(si, 1);
+      touchCard(card);
+      saveState();
+      renderMain();
+      return;
+    }
+
+    if (e.target.closest("#btnAddNode")) {
+      card.nodes.push({
+        enabled: true,
+        paid: true,
+        title: "",
+        specs: [{ name: "", value: "" }],
+        desc: "",
+        note: ""
+      });
+      card.selectedNodeIndex = card.nodes.length - 1;
+      touchCard(card);
+      saveState();
+      renderAll();
+      return;
+    }
+
+    if (e.target.closest("#btnPrevNode")) {
+      card.selectedNodeIndex = (card.selectedNodeIndex - 1 + card.nodes.length) % card.nodes.length;
+      saveUiPrefs();
+      renderMain();
+      return;
+    }
+
+    if (e.target.closest("#btnNextNode")) {
+      card.selectedNodeIndex = (card.selectedNodeIndex + 1) % card.nodes.length;
+      saveUiPrefs();
+      renderMain();
+      return;
+    }
+
+    const delivBtn = e.target.closest("[data-delivery-target]");
+    if (delivBtn) {
+      const target = delivBtn.dataset.deliveryTarget;
+      const stVal = delivBtn.dataset.deliveryStatus;
+      if (target === "model") card.modelDelivery.status = stVal;
+      else if (card.tabs[target]) card.tabs[target].delivery.status = stVal;
+      touchCard(card);
+      saveState();
+      renderAll();
+    }
+  });
+
+  document.addEventListener("change", e => {
+    const card = getCard();
+
+    if (e.target.matches("[data-toggle-tab]")) {
+      card.tabs[e.target.dataset.toggleTab].enabled = e.target.checked;
+      touchCard(card);
+      saveState();
+      renderAll();
+      return;
+    }
+
+    if (e.target.matches("[data-toggle-node]")) {
+      const idx = Number(e.target.dataset.toggleNode);
+      card.nodes[idx].enabled = e.target.checked;
+      touchCard(card);
+      saveState();
+      renderAll();
+      return;
+    }
+
+    if (e.target.matches("[data-toggle-spec]")) {
+      const idx = Number(e.target.dataset.toggleSpec);
+      card.specs[idx].enabled = e.target.checked;
+      touchCard(card);
+      saveState();
+      renderAll({ skipMain: true });
+      return;
+    }
+
+    if (e.target.matches("[data-jbi-angle]")) {
+      const idx = Number(e.target.dataset.jbiAngle);
+      card.tabs.jbi.photos[idx].angle = e.target.value;
+      touchCard(card);
+      saveState();
+      renderSignoff();
+      return;
+    }
+
+    if (e.target.id === "chkJbiExtra360") {
+      card.tabs.jbi.extra360 = e.target.checked;
+      touchCard(card);
+      saveState();
+      renderMain();
+      renderSignoff();
+      return;
+    }
+
+    if (e.target.matches("[data-signoff]")) {
+      card.signoff[e.target.dataset.signoff] = e.target.checked;
+      touchCard(card);
+      saveState();
+      renderSignoff();
+    }
+  });
+
+  document.addEventListener("input", e => {
+    if (e.target && e.target.matches && e.target.matches("textarea.auto-grow")) {
+      normalizeSingleLineValue(e.target);
+      autoResizeTextarea(e.target);
+    }
+    const card = getCard();
+
+    if (e.target.matches("[data-node-field]")) {
+      const field = e.target.dataset.nodeField;
+      const idx = card.selectedNodeIndex;
+      const node = card.nodes[idx];
+      node[field] = e.target.value;
+      touchCard(card);
+      saveState();
+
+      const done = isNodeDone(node);
+      const panel = e.target.closest(".inspector-panel");
+      if (panel) {
+        panel.classList.toggle("done", done);
+        panel.classList.toggle("todo", !done);
+        const badge = panel.querySelector(".inspector-head .mini-badge");
+        if (badge) {
+          badge.className = "mini-badge " + (done ? "done" : "todo");
+          badge.textContent = done ? "Окно заполнено ✓" : "Заполнить окно";
+        }
+      }
+      if (field === "title" || field === "desc") {
+        e.target.classList.toggle("empty-req", !e.target.value.trim());
+      }
+      const counter = e.target.closest(".field-block")?.querySelector(".field-counter");
+      if (counter && e.target.maxLength > 0) {
+        counter.textContent = `${e.target.value.length}/${e.target.maxLength}`;
+      }
+      const row = document.querySelector(`[data-select-node="${idx}"]`);
+      if (row) {
+        row.classList.toggle("done", done);
+        row.classList.toggle("todo", !done);
+        const dot = row.querySelector(".status-dot");
+        if (dot) dot.className = "status-dot " + (done ? "green" : "red");
+        if (field === "title") {
+          const nameEl = row.querySelector(".node-row-name");
+          if (nameEl) nameEl.textContent = e.target.value.trim() || "Узел не заполнен";
+          const hdrEl = document.getElementById("inspectorNodeTitle");
+          if (hdrEl) hdrEl.textContent = e.target.value.trim() || "Без названия";
+        }
+      }
+      const pin = document.querySelector(`[data-pin-index="${idx}"]`);
+      if (pin) {
+        pin.classList.toggle("done", done);
+        pin.classList.toggle("todo", !done);
+      }
+      renderTopBar();
+      renderHeader();
+      renderSignoff();
+      return;
+    }
+
+    if (e.target.matches("[data-node-spec-name]") || e.target.matches("[data-node-spec-val]")) {
+      const isName = e.target.matches("[data-node-spec-name]");
+      const si = Number(isName ? e.target.dataset.nodeSpecName : e.target.dataset.nodeSpecVal);
+      const node = card.nodes[card.selectedNodeIndex];
+      node.specs = node.specs || [];
+      if (node.specs[si]) {
+        if (isName) node.specs[si].name = e.target.value;
+        else node.specs[si].value = e.target.value;
+        touchCard(card);
+        saveState();
+        renderSignoff();
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-cad-dim-name]") || e.target.matches("[data-cad-dim-val]")) {
+      const isName = e.target.matches("[data-cad-dim-name]");
+      const di = Number(isName ? e.target.dataset.cadDimName : e.target.dataset.cadDimVal);
+      if (isName) card.tabs.cad.dimensionsList[di].name = e.target.value;
+      else card.tabs.cad.dimensionsList[di].value = e.target.value;
+      touchCard(card);
+      saveState();
+
+      const { lenVal, heightVal, widthVal, extraDims } = getCadCalloutValues(card.tabs.cad.dimensionsList);
+      const svgLen = document.getElementById("cadValLen");
+      const svgHeight = document.getElementById("cadValHeight");
+      const svgWidthSide = document.getElementById("cadValWidthSide");
+      const svgWidthTop = document.getElementById("cadValWidthTop");
+      const svgIsoLen = document.getElementById("cadValIsoLen");
+      const svgIsoHeight = document.getElementById("cadValIsoHeight");
+      const svgIsoWidth = document.getElementById("cadValIsoWidth");
+      if (svgLen) svgLen.textContent = lenVal;
+      if (svgHeight) svgHeight.textContent = heightVal;
+      if (svgWidthSide) svgWidthSide.textContent = widthVal;
+      if (svgWidthTop) svgWidthTop.textContent = widthVal;
+      if (svgIsoLen) svgIsoLen.textContent = lenVal;
+      if (svgIsoHeight) svgIsoHeight.textContent = heightVal;
+      if (svgIsoWidth) svgIsoWidth.textContent = widthVal;
+      const extraWrap = document.getElementById("cadExtraDimsWrap");
+      if (extraWrap) {
+        extraWrap.classList.toggle("is-empty", !extraDims.length);
+        extraWrap.innerHTML = renderCadExtraDimsInner(extraDims);
+      }
+
+      const hasAnyDim = card.tabs.cad.dimensionsList.some(d => d.name.trim() && d.value.trim());
+      const dim0Name = document.querySelector('[data-cad-dim-name="0"]');
+      const dim0Val = document.querySelector('[data-cad-dim-val="0"]');
+      if (dim0Name) dim0Name.classList.toggle("empty-req", !hasAnyDim);
+      if (dim0Val) dim0Val.classList.toggle("empty-req", !hasAnyDim);
+
+      const st = getTabStatus(card, "cad");
+      const panel = e.target.closest(".tab-form-panel");
+      if (panel) {
+        panel.classList.toggle("done", st === "done");
+        panel.classList.toggle("todo", st === "todo");
+        const badge = panel.querySelector(".inspector-head .mini-badge");
+        if (badge) {
+          badge.className = "mini-badge " + st;
+          badge.textContent = st === "done" ? "Раздел заполнен ✓" : "Заполнить раздел";
+        }
+      }
+      renderTopBar();
+      renderHeader();
+      renderSignoff();
+      return;
+    }
+
+    if (e.target.matches("[data-tab-field]")) {
+      const [tabKey, prop] = e.target.dataset.tabField.split(".");
+      card.tabs[tabKey][prop] = e.target.value;
+      touchCard(card);
+      saveState();
+
+      if (tabKey === "video" && prop === "title") {
+        const videoTitleEl = document.getElementById("videoPlayerTitle");
+        if (videoTitleEl) videoTitleEl.textContent = getVideoPlayerTitle(card);
+      }
+
+      const st = getTabStatus(card, tabKey);
+      const panel = e.target.closest(".tab-form-panel");
+      if (panel) {
+        panel.classList.toggle("done", st === "done");
+        panel.classList.toggle("todo", st === "todo");
+        const badge = panel.querySelector(".inspector-head .mini-badge");
+        if (badge) {
+          badge.className = "mini-badge " + st;
+          badge.textContent = st === "done" ? "Раздел заполнен ✓" : "Заполнить раздел";
+        }
+      }
+      if (["dimensions", "productName", "desc", "title"].includes(prop)) {
+        e.target.classList.toggle("empty-req", !e.target.value.trim());
+      }
+      renderTopBar();
+      renderHeader();
+      renderSignoff();
+      return;
+    }
+
+    if (e.target.matches("[data-delivery-note]")) {
+      const target = e.target.dataset.deliveryNote;
+      if (target === "model") card.modelDelivery.note = e.target.value;
+      else if (card.tabs[target]) card.tabs[target].delivery.note = e.target.value;
+      touchCard(card);
+      saveState();
+      renderSignoff();
+      return;
+    }
+
+    if (e.target.matches("[data-spec-label]") || e.target.matches("[data-spec-val]")) {
+      const isLabel = e.target.matches("[data-spec-label]");
+      const idx = Number(isLabel ? e.target.dataset.specLabel : e.target.dataset.specVal);
+      if (isLabel) card.specs[idx].label = e.target.value;
+      else card.specs[idx].value = e.target.value;
+      touchCard(card);
+      saveState();
+
+      const sp = card.specs[idx];
+      const limit = getSpecCharLimit(card);
+      const cell = e.target.closest(".spec-cell");
+      if (cell && sp.enabled) {
+        const ok = isSpecDone(sp, limit);
+        cell.classList.toggle("done", ok);
+        cell.classList.toggle("todo", !ok);
+        const lblCntEl = cell.querySelector(`[data-spec-label-cnt="${idx}"]`);
+        if (lblCntEl) {
+          lblCntEl.classList.toggle("over", sp.label.length > limit);
+          lblCntEl.textContent = `${sp.label.length}/${limit}`;
+        }
+        const valCntEl = cell.querySelector(`[data-spec-val-cnt="${idx}"]`);
+        if (valCntEl) {
+          valCntEl.classList.toggle("over", sp.value.length > limit);
+          valCntEl.textContent = `${sp.value.length}/${limit}`;
+        }
+      }
+      const allOk = isSpecsBlockDone(card);
+      const badge = document.getElementById("specsStatusBadge");
+      badge.className = "mini-badge " + (allOk ? "done" : "todo");
+      badge.textContent = allOk ? "ТТХ заполнены ✓" : "Заполнить ТТХ";
+      renderTopBar();
+      renderHeader();
+      renderSignoff();
+    }
+  });
+
+  let deleteTargetCardId = null;
+
+  function isCardEmptyForDelete(card) {
+    if (!card) return true;
+    if ((card.title || "").trim() || (card.subtitle || "").trim() || card.coverPhoto) return false;
+    if (card.modelDelivery && (card.modelDelivery.status === "sent" || (card.modelDelivery.note || "").trim())) return false;
+    if ((card.nodes || []).some(n => (n.title || "").trim() || (n.desc || "").trim() || (n.note || "").trim())) return false;
+    if ((card.specs || []).some(s => (s.value || "").trim())) return false;
+    const cad = card.tabs && card.tabs.cad;
+    if (cad && (cad.sketchPhoto || (cad.note || "").trim() || (cad.files || []).length > 0 || (cad.dimensionsList || []).some(d => (d.value || "").trim()))) return false;
+    const jbi = card.tabs && card.tabs.jbi;
+    if (jbi && ((jbi.productName || "").trim() || (jbi.desc || "").trim() || (jbi.comment || "").trim() || (jbi.photos || []).length > 0)) return false;
+    const vid = card.tabs && card.tabs.video;
+    if (vid && ((vid.title || "").trim() || (vid.fragmentNote || "").trim())) return false;
+    const sg = card.signoff || {};
+    if (sg.timur || sg.engineer || sg.director) return false;
+    return true;
+  }
+
+  function openDeleteCardModal(cardId) {
+    if (state.cards.length <= 1) return;
+    const target = state.cards.find(c => c.id === cardId);
+    if (!target) return;
+    deleteTargetCardId = cardId;
+
+    const empty = isCardEmptyForDelete(target);
+    const label = `${target.code} · ${(target.title || "").trim() || "Без названия"}`;
+    const descEl = document.getElementById("deleteCardDesc");
+    const confirmWrap = document.getElementById("deleteConfirmWrap");
+    const confirmInp = document.getElementById("inpDeleteConfirm");
+    const confirmBtn = document.getElementById("btnConfirmDeleteCard");
+
+    confirmInp.value = "";
+    if (empty) {
+      descEl.innerHTML = `Удалить пустую карточку <strong>«${esc(label)}»</strong>?`;
+      confirmWrap.style.display = "none";
+      confirmBtn.disabled = false;
+    } else {
+      descEl.innerHTML = `В карточке <strong>«${esc(label)}»</strong> уже есть данные. Чтобы случайно не удалить её, введите слово <strong>УДАЛИТЬ</strong>:`;
+      confirmWrap.style.display = "flex";
+      confirmBtn.disabled = true;
+    }
+
+    document.getElementById("deleteCardModal").classList.add("open");
+    if (!empty) setTimeout(() => confirmInp.focus(), 40);
+  }
+
+  function closeDeleteCardModal() {
+    deleteTargetCardId = null;
+    document.getElementById("deleteCardModal").classList.remove("open");
+  }
+
+  document.getElementById("inpDeleteConfirm").addEventListener("input", e => {
+    const ok = e.target.value.trim().toUpperCase() === "УДАЛИТЬ";
+    document.getElementById("btnConfirmDeleteCard").disabled = !ok;
+  });
+
+  document.getElementById("btnCloseDeleteTop").addEventListener("click", closeDeleteCardModal);
+  document.getElementById("btnCancelDeleteCard").addEventListener("click", closeDeleteCardModal);
+  document.getElementById("deleteCardModal").addEventListener("click", e => {
+    if (e.target.id === "deleteCardModal") closeDeleteCardModal();
+  });
+
+  document.getElementById("btnConfirmDeleteCard").addEventListener("click", () => {
+    const id = deleteTargetCardId;
+    if (!id || state.cards.length <= 1) return;
+    if (saveTimers[id]) {
+      clearTimeout(saveTimers[id]);
+      delete saveTimers[id];
+    }
+    closeDeleteCardModal();
+
+    if (!HAS_GAS) {
+      state.cards = state.cards.filter(c => c.id !== id);
+      if (state.activeCardId === id) state.activeCardId = state.cards[0].id;
+      saveLocalFallback();
+      saveUiPrefs();
+      renderAll();
+      return;
+    }
+
+    setSyncStatus("saving", "Удаляю карточку…");
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.ok && Array.isArray(res.cards) && res.cards.length > 0) {
+          state.cards = res.cards;
+          delete lastSavedSnapshots[id];
+          if (!state.cards.some(c => c.id === state.activeCardId)) {
+            state.activeCardId = state.cards[0].id;
+          }
+          res.cards.forEach(c => {
+            lastSavedSnapshots[c.id] = JSON.parse(JSON.stringify(c));
+          });
+          saveUiPrefs();
+          setSyncStatus("saved", "Карточка удалена ✓");
+          renderAll();
+        } else {
+          setSyncStatus("error", (res && res.message) ? res.message : "Ошибка удаления");
+        }
+      })
+      .withFailureHandler(err => {
+        setSyncStatus("error", "Ошибка удаления");
+        console.error("Delete card error:", err);
+      })
+      .apiDeleteCard(GAS_ACCESS_KEY, id);
+  });
+
+  const btnJsonEl = document.getElementById("btnShowJson");
+  if (btnJsonEl && (GAS_IS_ADMIN || !HAS_GAS)) {
+    btnJsonEl.style.display = "inline-flex";
+  }
+
+  function closeHelpModal() {
+    document.getElementById("helpModal").classList.remove("open");
+  }
+  document.getElementById("btnShowHelp").addEventListener("click", () => {
+    document.getElementById("helpModal").classList.add("open");
+  });
+  document.getElementById("btnCloseHelpTop").addEventListener("click", closeHelpModal);
+  document.getElementById("btnCloseHelpBottom").addEventListener("click", closeHelpModal);
+  document.getElementById("helpModal").addEventListener("click", e => {
+    if (e.target.id === "helpModal") closeHelpModal();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target && e.target.matches && e.target.matches('textarea[data-single-line="1"]')) {
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "Escape") {
+      closeHelpModal();
+      closeDeleteCardModal();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    renderHeader();
+    resizeAllAutoGrow(document.getElementById("hudMainGrid"));
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      renderHeader();
+      resizeAllAutoGrow(document.getElementById("hudMainGrid"));
+    });
+  }
+
+  renderAll();
+  loadAllFromServer();
+})();
+</script>
+</body>
+</html>
