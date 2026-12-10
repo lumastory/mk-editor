@@ -344,7 +344,7 @@
   .brand-row {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: flex-end;
     gap: 10px;
     margin-bottom: 6px;
   }
@@ -423,6 +423,30 @@
     border-style: solid;
     background: #fff;
   }
+  .hud-title-input.empty-req, .hud-subtitle-input.empty-req {
+    border-color: var(--red-line);
+    border-style: solid;
+    background: rgba(254, 242, 242, 0.82);
+  }
+  .title-meta-right {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .title-meta-right .char-count {
+    position: static;
+    transform: none;
+  }
+  .title-meta-right .prop-inline-group {
+    pointer-events: auto;
+  }
+  .title-input-wrap.has-proposed .hud-title-input { padding-right: 256px; }
+  .title-input-wrap.has-proposed .hud-subtitle-input { padding-right: 205px; }
   .char-count {
     position: absolute;
     right: 8px;
@@ -620,7 +644,7 @@
   .stage-canvas-wrap {
     position: relative;
     flex: 1;
-    min-height: 220px;
+    min-height: 200px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1500,6 +1524,204 @@
     color: var(--ink-2);
   }
 
+  .stage-orbit-block {
+    margin-bottom: 8px;
+  }
+  .field-label-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  /* ---------- Роли и янтарные пометки «На проверку» ---------- */
+  .role-pill-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #e5e7eb;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .role-pill-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+  .proposed-count-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(217, 119, 6, 0.24);
+    border: 1px solid rgba(245, 158, 11, 0.72);
+    color: #fde68a;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .eduard-mark-toggle {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #fde68a;
+    background: rgba(217, 119, 6, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    user-select: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .eduard-mark-toggle:hover { background: rgba(217, 119, 6, 0.25); }
+  .eduard-mark-toggle.active {
+    background: rgba(217, 119, 6, 0.36);
+    border-color: #f59e0b;
+    color: #fffbeb;
+  }
+  .eduard-mark-toggle input { accent-color: #f59e0b; cursor: pointer; margin: 0; }
+
+  .prop-inline-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+  .prop-badge {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    background: rgba(217, 119, 6, 0.14);
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.55);
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .prop-ok-btn {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    background: #079455;
+    color: #ffffff;
+    border: 1px solid #067647;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.25;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .prop-ok-btn:hover { background: #067647; }
+  .prop-ok-btn:active { transform: scale(0.96); }
+
+  .proposed-field,
+  .hud-title-input.proposed-field,
+  .hud-subtitle-input.proposed-field,
+  .hud-input.proposed-field,
+  .hud-textarea.proposed-field,
+  .spec-input-label.proposed-field,
+  .spec-input-val.proposed-field {
+    border-color: #D97706 !important;
+    border-style: solid !important;
+    background: rgba(255, 251, 235, 0.94) !important;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
+  }
+  .node-specs-list.proposed-field {
+    padding: 4px;
+    border-radius: 7px;
+    border: 1.5px solid #D97706;
+    background: rgba(255, 251, 235, 0.86);
+  }
+  .dim-row.proposed-row {
+    padding: 4px 6px;
+    border-radius: 7px;
+    border: 1.5px solid #D97706;
+    background: rgba(255, 251, 235, 0.86);
+  }
+  .dim-prop-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .extra-option-box.proposed-field {
+    border-color: #D97706 !important;
+    border-style: solid !important;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
+  }
+  .delivery-pills.proposed-field {
+    padding: 2px;
+    border-radius: 7px;
+    border: 1.5px solid #D97706;
+    background: rgba(255, 251, 235, 0.86);
+  }
+  .spec-prop-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .tab-prop-dot, .node-prop-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #D97706;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+    flex: none;
+    display: inline-block;
+  }
+
+  .role-modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 12px;
+  }
+  .role-choice-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 11px 13px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(20, 21, 24, 0.18);
+    background: #f8fafc;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .role-choice-btn:hover {
+    border-color: var(--accent);
+    background: rgba(255, 85, 0, 0.06);
+  }
+  .role-choice-btn.active {
+    border-color: var(--accent);
+    background: rgba(255, 85, 0, 0.10);
+    box-shadow: 0 0 0 2px rgba(255, 85, 0, 0.16);
+  }
+  .role-choice-name { font-size: 14px; font-weight: 700; }
+  .role-choice-desc { font-size: 11.5px; color: var(--ink-2); line-height: 1.35; }
+  @media (max-width: 560px) {
+    .role-modal-grid { grid-template-columns: 1fr; }
+  }
+
   /* ---------- Модалка «Инструкция для команды» ---------- */
   .help-modal-card {
     width: min(760px, 96vw);
@@ -1650,16 +1872,22 @@
     </div>
   </div>
 
-  <!-- Центр: сводный светофор -->
+  <!-- Центр: сводный светофор и счётчик на проверку -->
   <div class="topbar-group">
     <div id="globalStatusPill" class="global-status-pill todo">
       <span class="status-dot red"></span>
       <span>Готово 0 из 0 разделов</span>
     </div>
+    <span id="proposedCountPill" class="proposed-count-pill" style="display:none">На проверку: 0</span>
+    <label id="eduardMarkToggle" class="eduard-mark-toggle" style="display:none" title="Включите, чтобы ваши правки подсвечивались для проверки командой">
+      <input id="chkEduardMark" type="checkbox">
+      <span>Помечать мои правки «На проверку»</span>
+    </label>
   </div>
 
-  <!-- Правая группа: синхронизация, инструкция и название инструмента -->
+  <!-- Правая группа: роль, синхронизация, инструкция и название инструмента -->
   <div class="topbar-group">
+    <button id="btnRolePill" class="role-pill-btn" type="button" title="Сменить роль текущего пользователя">Роль: не выбрана</button>
     <span id="syncStatusPill" class="sync-pill"><span class="sync-pill-dot"></span><span>Загрузка…</span></span>
     <button id="btnSyncReload" class="top-btn" type="button" title="Загрузить актуальные данные из таблицы">Обновить</button>
     <button id="btnShowHelp" class="top-btn" type="button">? Инструкция</button>
@@ -1685,14 +1913,20 @@
           <span id="headerStatusBadge" class="mini-badge todo">Заполнить шапку</span>
         </div>
 
-        <div class="title-input-wrap">
+        <div id="wrapProductTitle" class="title-input-wrap">
           <textarea id="inpProductTitle" class="hud-title-input auto-grow" data-single-line="1" rows="1" maxlength="55" placeholder="НАЗВАНИЕ ТОВАРА (НАПР. БЕТОНОУКЛАДЧИК)" aria-label="Название товара"></textarea>
-          <span id="cntProductTitle" class="char-count">0/55</span>
+          <div class="title-meta-right">
+            <span id="propSlotTitle" class="prop-inline-group" data-prop-slot="title"></span>
+            <span id="cntProductTitle" class="char-count">0/55</span>
+          </div>
         </div>
 
-        <div class="title-input-wrap" style="margin-bottom:0">
+        <div id="wrapProductSubtitle" class="title-input-wrap" style="margin-bottom:0">
           <textarea id="inpProductSubtitle" class="hud-subtitle-input auto-grow" data-single-line="1" rows="1" maxlength="80" placeholder="Короткое назначение (1 строка: для чего станок)" aria-label="Назначение товара"></textarea>
-          <span id="cntProductSubtitle" class="char-count">0/80</span>
+          <div class="title-meta-right">
+            <span id="propSlotSubtitle" class="prop-inline-group" data-prop-slot="subtitle"></span>
+            <span id="cntProductSubtitle" class="char-count">0/80</span>
+          </div>
         </div>
       </div>
 
@@ -1864,6 +2098,21 @@
   </div>
 </div>
 
+<!-- Модальное окно выбора роли -->
+<div id="roleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle">
+  <div class="modal-card" style="width:min(520px,95vw)">
+    <div class="modal-head">
+      <h3 id="roleModalTitle">Кто сейчас работает с карточкой?</h3>
+      <button id="btnCloseRoleModal" class="nav-btn" type="button" style="display:none">Закрыть</button>
+    </div>
+    <div class="modal-body-text">
+      Выберите свою роль — она сохранится в этом браузере и будет автоматически записываться в журнал изменений.
+      <div id="roleModalGrid" class="role-modal-grid"></div>
+      <div id="roleDeviceMeta" class="field-hint" style="margin-top:10px;font-family:var(--font-mono)"></div>
+    </div>
+  </div>
+</div>
+
 <script>
   const __urlParams = new URLSearchParams(window.location.search);
   const GAS_ACCESS_KEY = (__urlParams.get("key") || "").trim();
@@ -1989,7 +2238,7 @@
         { enabled: true, paid: false, title: "", specs: [{ name: "", value: "" }], desc: "", note: "" }
       ],
       tabs: {
-        "360": { enabled: true },
+        "360": { enabled: true, note: "" },
         "cad": {
           enabled: true,
           dimensionsList: [
@@ -2035,6 +2284,13 @@
   }
 
   const UI_PREFS_KEY = "ls3d_mk_ui_prefs_v1";
+  const ACTOR_KEY = "ls3d_mk_actor_v1";
+  const ROLES_META = [
+    { role: "Тимур", desc: "Названия, узлы, описания и тексты" },
+    { role: "Конструктор", desc: "ТТХ, габариты CAD и 3D-модель" },
+    { role: "Руководитель", desc: "Просмотр и утверждение в работу" },
+    { role: "Эдуард", desc: "3D-студия, пометки на проверку" }
+  ];
   const HAS_GAS = typeof google !== "undefined" && google.script && google.script.run;
 
   let state = createInitialState();
@@ -2046,6 +2302,198 @@
   const dirtyAfterSave = {};
   const lastSavedSnapshots = {};
   let conflictCtx = null;
+
+  function generateDeviceId() {
+    return "#" + Math.floor(Math.random() * 0x10000).toString(16).padStart(4, "0");
+  }
+
+  function loadActorState() {
+    let parsed = {};
+    try {
+      const raw = localStorage.getItem(ACTOR_KEY);
+      if (raw) parsed = JSON.parse(raw) || {};
+    } catch (e) {}
+    const deviceId = (typeof parsed.deviceId === "string" && /^#[0-9a-f]{4}$/i.test(parsed.deviceId))
+      ? parsed.deviceId
+      : generateDeviceId();
+    const validRoles = ROLES_META.map(r => r.role);
+    let role = validRoles.includes(parsed.role) ? parsed.role : "";
+    const markProposed = Boolean(parsed.markProposed);
+    if (GAS_IS_ADMIN) {
+      role = "Эдуард";
+    }
+    const res = { role, deviceId, markProposed };
+    try { localStorage.setItem(ACTOR_KEY, JSON.stringify(res)); } catch (e) {}
+    return res;
+  }
+
+  let actorState = loadActorState();
+
+  function saveActorState() {
+    try { localStorage.setItem(ACTOR_KEY, JSON.stringify(actorState)); } catch (e) {}
+  }
+
+  function getActiveRole() {
+    return GAS_IS_ADMIN ? "Эдуард" : (actorState.role || "");
+  }
+
+  function getActorPayload() {
+    return {
+      role: getActiveRole() || "Не указана",
+      deviceId: actorState.deviceId || ""
+    };
+  }
+
+  function ensureCardDefaults(card) {
+    if (!card || typeof card !== "object") return card;
+    card.tabs = card.tabs || {};
+    if (!card.tabs["360"] || typeof card.tabs["360"] !== "object") {
+      card.tabs["360"] = { enabled: true, note: "" };
+    }
+    if (typeof card.tabs["360"].enabled !== "boolean") card.tabs["360"].enabled = true;
+    if (typeof card.tabs["360"].note !== "string") card.tabs["360"].note = "";
+    if (!Array.isArray(card.proposedFields)) {
+      card.proposedFields = [];
+    } else {
+      card.proposedFields = Array.from(new Set(card.proposedFields.map(k => String(k || "").trim()).filter(Boolean)));
+    }
+    return card;
+  }
+
+  function isFieldProposed(card, fieldKey) {
+    return Boolean(card && Array.isArray(card.proposedFields) && card.proposedFields.indexOf(fieldKey) !== -1);
+  }
+
+  function renderPropControlsHtml(card, fieldKey) {
+    if (!isFieldProposed(card, fieldKey)) return "";
+    return `<span class="prop-badge">Э · проверить</span><button type="button" class="prop-ok-btn" data-accept-proposed="${esc(fieldKey)}" title="Принять правку и снять пометку">✓ Ок</button>`;
+  }
+
+  function getTabProposedCount(card, tabKey) {
+    const list = (card && Array.isArray(card.proposedFields)) ? card.proposedFields : [];
+    if (!list.length) return 0;
+    if (tabKey === "360") {
+      return list.filter(k => k.startsWith("360.") || k.startsWith("modelDelivery.") || k.startsWith("node.")).length;
+    }
+    return list.filter(k => k.startsWith(tabKey + ".")).length;
+  }
+
+  function getNodeProposedCount(card, idx) {
+    const list = (card && Array.isArray(card.proposedFields)) ? card.proposedFields : [];
+    const prefix = "node." + idx + ".";
+    return list.filter(k => k.startsWith(prefix)).length;
+  }
+
+  function getDeliveryStatusKey(target) {
+    return target === "model" ? "modelDelivery.status" : (target + ".delivery.status");
+  }
+
+  function getDeliveryNoteKey(target) {
+    return target === "model" ? "modelDelivery.note" : (target + ".delivery.note");
+  }
+
+  function syncProposedFieldDom(card, fieldKey, inputEl) {
+    const prop = isFieldProposed(card, fieldKey);
+    const slot = document.querySelector(`[data-prop-slot="${CSS.escape(fieldKey)}"]`);
+    if (slot) slot.innerHTML = renderPropControlsHtml(card, fieldKey);
+
+    if (fieldKey === "title" || fieldKey === "subtitle") {
+      const wrap = document.getElementById(fieldKey === "title" ? "wrapProductTitle" : "wrapProductSubtitle");
+      if (wrap) wrap.classList.toggle("has-proposed", prop);
+      if (inputEl) inputEl.classList.toggle("proposed-field", prop);
+    } else if (fieldKey.startsWith("cad.dim.")) {
+      const di = fieldKey.split(".")[2];
+      const row = document.querySelector(`[data-cad-dim-row="${di}"]`);
+      if (row) {
+        row.classList.toggle("proposed-row", prop);
+        const bar = row.querySelector(`[data-prop-slot="${CSS.escape(fieldKey)}"]`);
+        if (bar) {
+          bar.innerHTML = renderPropControlsHtml(card, fieldKey);
+          bar.style.display = prop ? "flex" : "none";
+        }
+      }
+    } else if (fieldKey.startsWith("spec.")) {
+      if (inputEl) inputEl.classList.toggle("proposed-field", prop);
+      if (slot) slot.style.display = prop ? "flex" : "none";
+    } else if (fieldKey.endsWith(".specs")) {
+      const listEl = document.querySelector(".node-specs-list");
+      if (listEl) listEl.classList.toggle("proposed-field", prop);
+    } else if (inputEl) {
+      inputEl.classList.toggle("proposed-field", prop);
+    }
+    const propWrap = document.querySelector(`[data-prop-wrap="${CSS.escape(fieldKey)}"]`);
+    if (propWrap) propWrap.style.display = prop ? "flex" : "none";
+
+    if (fieldKey.startsWith("node.")) {
+      const idx = Number(fieldKey.split(".")[1]);
+      const row = document.querySelector(`[data-select-node="${idx}"]`);
+      if (row) {
+        let dot = row.querySelector(".node-prop-dot");
+        const cnt = getNodeProposedCount(card, idx);
+        if (cnt > 0 && !dot) {
+          dot = document.createElement("span");
+          dot.className = "node-prop-dot";
+          dot.title = "Есть правки на проверку";
+          const nameEl = row.querySelector(".node-row-name");
+          if (nameEl && nameEl.nextSibling) row.insertBefore(dot, nameEl.nextSibling);
+          else row.appendChild(dot);
+        } else if (cnt === 0 && dot) {
+          dot.remove();
+        }
+      }
+    }
+  }
+
+  function trackProposedEdit(card, fieldKey, inputEl) {
+    ensureCardDefaults(card);
+    const role = getActiveRole();
+    let changed = false;
+    if (role === "Эдуард") {
+      if (actorState.markProposed && card.proposedFields.indexOf(fieldKey) === -1) {
+        card.proposedFields.push(fieldKey);
+        changed = true;
+      }
+    } else {
+      const idx = card.proposedFields.indexOf(fieldKey);
+      if (idx !== -1) {
+        card.proposedFields.splice(idx, 1);
+        changed = true;
+      }
+    }
+    if (changed) {
+      syncProposedFieldDom(card, fieldKey, inputEl);
+    }
+  }
+
+  function openRoleModal(canClose) {
+    const modal = document.getElementById("roleModal");
+    const closeBtn = document.getElementById("btnCloseRoleModal");
+    const grid = document.getElementById("roleModalGrid");
+    const meta = document.getElementById("roleDeviceMeta");
+    const activeRole = getActiveRole();
+    if (closeBtn) closeBtn.style.display = canClose ? "inline-flex" : "none";
+    if (grid) {
+      grid.innerHTML = ROLES_META.map(rm => `
+        <button type="button" class="role-choice-btn ${activeRole === rm.role ? "active" : ""}" data-choose-role="${esc(rm.role)}">
+          <span class="role-choice-name">${esc(rm.role)}</span>
+          <span class="role-choice-desc">${esc(rm.desc)}</span>
+        </button>
+      `).join("");
+    }
+    if (meta) meta.textContent = `Код устройства: ${actorState.deviceId}`;
+    if (modal) modal.classList.add("open");
+  }
+
+  function closeRoleModal() {
+    const modal = document.getElementById("roleModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function maybeAskRoleOnStart() {
+    if (!GAS_IS_ADMIN && !actorState.role) {
+      openRoleModal(false);
+    }
+  }
 
   function loadUiPrefs() {
     try {
@@ -2181,15 +2629,17 @@
         setSyncStatus("error", "Ошибка сохранения");
         console.error("GAS save error:", err);
       })
-      .apiSaveCard(GAS_ACCESS_KEY, payload, card._rev, Boolean(force));
+      .apiSaveCard(GAS_ACCESS_KEY, payload, card._rev, Boolean(force), getActorPayload());
   }
 
   function loadAllFromServer() {
     if (!HAS_GAS) {
       loadLocalFallback();
+      state.cards.forEach(ensureCardDefaults);
       serverReady = true;
       setSyncStatus("saved", "Локальный предпросмотр");
       renderAll();
+      maybeAskRoleOnStart();
       return;
     }
     setSyncStatus("saving", "Загрузка из таблицы…");
@@ -2200,8 +2650,8 @@
           return;
         }
         const prefs = loadUiPrefs();
-        state.cards = res.cards;
-        res.cards.forEach(c => {
+        state.cards = res.cards.map(ensureCardDefaults);
+        state.cards.forEach(c => {
           lastSavedSnapshots[c.id] = JSON.parse(JSON.stringify(c));
         });
         const found = state.cards.find(c => c.id === prefs.activeCardId);
@@ -2214,6 +2664,7 @@
         serverReady = true;
         setSyncStatus("saved", "Синхронизировано ✓");
         renderAll();
+        maybeAskRoleOnStart();
       })
       .withFailureHandler(err => {
         setSyncStatus("error", "Ошибка загрузки");
@@ -2350,7 +2801,7 @@
 
   /* ---------- Рендер верхней панели и шапки ---------- */
   function renderTopBar() {
-    const card = getCard();
+    const card = ensureCardDefaults(getCard());
     const curStats = getOverallStats(card);
     const btn = document.getElementById("cardPickerBtn");
     btn.setAttribute("aria-expanded", String(pickerOpen));
@@ -2383,10 +2834,41 @@
     pill.innerHTML = curStats.allDone
       ? `<span class="status-dot green"></span><span>Карточка заполнена (${curStats.doneCount}/${curStats.totalCount}) ✓</span>`
       : `<span class="status-dot red"></span><span>Готово ${curStats.doneCount} из ${curStats.totalCount} разделов</span>`;
+
+    const propCount = card.proposedFields.length;
+    const propPill = document.getElementById("proposedCountPill");
+    if (propPill) {
+      if (propCount > 0) {
+        propPill.style.display = "inline-flex";
+        propPill.textContent = `На проверку: ${propCount}`;
+      } else {
+        propPill.style.display = "none";
+      }
+    }
+
+    const activeRole = getActiveRole();
+    const markToggle = document.getElementById("eduardMarkToggle");
+    const chkMark = document.getElementById("chkEduardMark");
+    if (markToggle && chkMark) {
+      if (activeRole === "Эдуард") {
+        markToggle.style.display = "inline-flex";
+        chkMark.checked = Boolean(actorState.markProposed);
+        markToggle.classList.toggle("active", Boolean(actorState.markProposed));
+      } else {
+        markToggle.style.display = "none";
+      }
+    }
+
+    const roleBtn = document.getElementById("btnRolePill");
+    if (roleBtn) {
+      roleBtn.textContent = activeRole
+        ? `${activeRole} ${actorState.deviceId}`
+        : `Выбрать роль ${actorState.deviceId}`;
+    }
   }
 
   function renderHeader() {
-    const card = getCard();
+    const card = ensureCardDefaults(getCard());
     const headerDone = isHeaderDone(card);
     const box = document.getElementById("headerCardBox");
     box.className = "state-card header-brand-box " + (headerDone ? "done" : "todo");
@@ -2397,6 +2879,14 @@
 
     const tInp = document.getElementById("inpProductTitle");
     if (document.activeElement !== tInp) tInp.value = card.title;
+    const titleProposed = isFieldProposed(card, "title");
+    tInp.classList.toggle("empty-req", !card.title.trim());
+    tInp.classList.toggle("proposed-field", titleProposed);
+    const wrapTitle = document.getElementById("wrapProductTitle");
+    if (wrapTitle) wrapTitle.classList.toggle("has-proposed", titleProposed);
+    const slotTitle = document.getElementById("propSlotTitle");
+    if (slotTitle) slotTitle.innerHTML = renderPropControlsHtml(card, "title");
+
     const isLong = card.title.length > 26;
     tInp.classList.toggle("long-title", isLong);
     autoResizeTextarea(tInp);
@@ -2412,6 +2902,13 @@
 
     const sInp = document.getElementById("inpProductSubtitle");
     if (document.activeElement !== sInp) sInp.value = card.subtitle;
+    const subProposed = isFieldProposed(card, "subtitle");
+    sInp.classList.toggle("empty-req", !card.subtitle.trim());
+    sInp.classList.toggle("proposed-field", subProposed);
+    const wrapSub = document.getElementById("wrapProductSubtitle");
+    if (wrapSub) wrapSub.classList.toggle("has-proposed", subProposed);
+    const slotSub = document.getElementById("propSlotSubtitle");
+    if (slotSub) slotSub.innerHTML = renderPropControlsHtml(card, "subtitle");
     autoResizeTextarea(sInp);
 
     const c1 = document.getElementById("cntProductTitle");
@@ -2438,11 +2935,15 @@
       const st = getTabStatus(card, tm.key);
       const isActive = card.activeTab === tm.key;
       const statusText = st === "done" ? "Готово ✓" : (st === "todo" ? "Заполнить" : "Скрыто");
+      const tabProp = getTabProposedCount(card, tm.key) > 0;
       return `
         <div class="tab-slot ${st} ${isActive ? "active-tab" : ""}" data-tab="${tm.key}" data-select-tab="${tm.key}">
           <button class="tab-main-btn" data-select-tab="${tm.key}" type="button">
             <span class="tab-name">${tm.label}</span>
-            <span class="status-dot ${st === "done" ? "green" : (st === "todo" ? "red" : "")}" style="${st === "off" ? "background:#9aa3ad" : ""}"></span>
+            <span style="display:inline-flex;align-items:center;gap:5px">
+              ${tabProp ? `<span class="tab-prop-dot" title="Есть правки на проверку"></span>` : ""}
+              <span class="status-dot ${st === "done" ? "green" : (st === "todo" ? "red" : "")}" style="${st === "off" ? "background:#9aa3ad" : ""}"></span>
+            </span>
           </button>
           <div class="tab-controls">
             <span class="tab-state-txt">${statusText}</span>
@@ -2459,18 +2960,31 @@
   }
 
   /* ---------- Упрощённый блок передачи исходников ---------- */
-  function renderDeliveryHtml(targetKey, deliveryObj, titleLabel) {
+  function renderDeliveryHtml(targetKey, deliveryObj, titleLabel, card) {
     const isSent = deliveryObj.status === "sent";
+    const statusKey = getDeliveryStatusKey(targetKey);
+    const noteKey = getDeliveryNoteKey(targetKey);
+    const propStatus = isFieldProposed(card, statusKey);
+    const propNote = isFieldProposed(card, noteKey);
     return `
       <div class="delivery-box ${isSent ? "done" : "todo"}">
         <div class="delivery-row">
           <span class="delivery-title">${esc(titleLabel)}</span>
-          <div class="delivery-pills">
-            <button type="button" class="pill-btn ${!isSent ? "active-red" : ""}" data-delivery-target="${targetKey}" data-delivery-status="none">Не отправлено</button>
-            <button type="button" class="pill-btn ${isSent ? "active-green" : ""}" data-delivery-target="${targetKey}" data-delivery-status="sent">Отправлено</button>
+          <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto">
+            <span class="prop-inline-group" data-prop-slot="${esc(statusKey)}">${renderPropControlsHtml(card, statusKey)}</span>
+            <div class="delivery-pills ${propStatus ? "proposed-field" : ""}">
+              <button type="button" class="pill-btn ${!isSent ? "active-red" : ""}" data-delivery-target="${targetKey}" data-delivery-status="none">Не отправлено</button>
+              <button type="button" class="pill-btn ${isSent ? "active-green" : ""}" data-delivery-target="${targetKey}" data-delivery-status="sent">Отправлено</button>
+            </div>
           </div>
         </div>
-        <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-delivery-note="${targetKey}" placeholder="Комментарий: куда отправили (почта, Telegram, ссылка на Диск)">${esc(deliveryObj.note)}</textarea>
+        <div class="field-block">
+          <div class="field-label-row" style="${propNote ? "" : "display:none"}" data-prop-wrap="${esc(noteKey)}">
+            <span></span>
+            <div class="field-label-right" data-prop-slot="${esc(noteKey)}">${renderPropControlsHtml(card, noteKey)}</div>
+          </div>
+          <textarea class="hud-input auto-grow ${propNote ? "proposed-field" : ""}" data-single-line="1" rows="1" data-delivery-note="${targetKey}" placeholder="Комментарий: куда отправили (почта, Telegram, ссылка на Диск)">${esc(deliveryObj.note)}</textarea>
+        </div>
       </div>
     `;
   }
@@ -2565,7 +3079,14 @@
             ${centerVisualHtml}
             ${pinsHtml}
           </div>
-          ${renderDeliveryHtml("model", card.modelDelivery, "Исходники 3D-модели (.stp / .step) и фото из цеха")}
+          <div class="field-block stage-orbit-block">
+            <div class="field-label-row">
+              <span>Пожелания по главному облёту 360° (необяз.)</span>
+              <div class="field-label-right" data-prop-slot="360.note">${renderPropControlsHtml(card, "360.note")}</div>
+            </div>
+            <textarea class="hud-input auto-grow ${isFieldProposed(card, "360.note") ? "proposed-field" : ""}" data-single-line="1" rows="1" data-tab-field="360.note" maxlength="220" placeholder="Например: начальный ракурс, цвет, детали общего вращения">${esc((card.tabs["360"] && card.tabs["360"].note) || "")}</textarea>
+          </div>
+          ${renderDeliveryHtml("model", card.modelDelivery, "Исходники 3D-модели (.stp / .step) и фото из цеха", card)}
         </div>
       `;
 
@@ -2575,6 +3096,7 @@
         const stCls = !node.enabled ? "off" : (done ? "done" : "todo");
         const selCls = i === card.selectedNodeIndex ? "selected" : "";
         const displayTitle = node.title.trim() || (node.enabled ? "Узел не заполнен" : "Узел выключен");
+        const nodeHasProp = getNodeProposedCount(card, i) > 0;
         const statusIndicator = !node.enabled
           ? `<span class="mini-badge off">скрыт</span>`
           : (done ? `<span class="status-dot green" title="Заполнено"></span>` : `<span class="status-dot red" title="Нужно заполнить"></span>`);
@@ -2583,6 +3105,7 @@
             <input type="checkbox" class="node-check" data-toggle-node="${i}" ${node.enabled ? "checked" : ""} title="Включить или выключить узел">
             <span class="node-num">${num}</span>
             <span class="node-row-name">${esc(displayTitle)}</span>
+            ${nodeHasProp ? `<span class="node-prop-dot" title="Есть правки на проверку"></span>` : ""}
             ${node.paid ? `<span class="node-paid-tag">ДОП</span>` : ""}
             ${statusIndicator}
             ${node.paid ? `<button type="button" class="node-del-btn" data-delete-node="${i}" title="Удалить дополнительный узел">×</button>` : ""}
@@ -2635,25 +3158,34 @@
             <div class="field-block">
               <div class="field-label-row">
                 <span>Название узла<span class="req-star">*</span></span>
-                <span class="field-counter ${activeNode.title.length >= 60 ? "over" : ""}">${activeNode.title.length}/60</span>
+                <div class="field-label-right">
+                  <span class="prop-inline-group" data-prop-slot="node.${card.selectedNodeIndex}.title">${renderPropControlsHtml(card, `node.${card.selectedNodeIndex}.title`)}</span>
+                  <span class="field-counter ${activeNode.title.length >= 60 ? "over" : ""}">${activeNode.title.length}/60</span>
+                </div>
               </div>
-              <textarea class="hud-input auto-grow ${activeNode.title.trim() ? "" : "empty-req"}" data-single-line="1" rows="1" data-node-field="title" maxlength="60" placeholder="Например: Мотор-редуктор или приводной блок">${esc(activeNode.title)}</textarea>
+              <textarea class="hud-input auto-grow ${activeNode.title.trim() ? "" : "empty-req"} ${isFieldProposed(card, `node.${card.selectedNodeIndex}.title`) ? "proposed-field" : ""}" data-single-line="1" rows="1" data-node-field="title" maxlength="60" placeholder="Например: Мотор-редуктор или приводной блок">${esc(activeNode.title)}</textarea>
             </div>
 
             <div class="field-block">
               <div class="field-label-row">
                 <span>Описание узла для покупателя<span class="req-star">*</span></span>
-                <span class="field-counter ${activeNode.desc.length >= 450 ? "over" : ""}">${activeNode.desc.length}/450</span>
+                <div class="field-label-right">
+                  <span class="prop-inline-group" data-prop-slot="node.${card.selectedNodeIndex}.desc">${renderPropControlsHtml(card, `node.${card.selectedNodeIndex}.desc`)}</span>
+                  <span class="field-counter ${activeNode.desc.length >= 450 ? "over" : ""}">${activeNode.desc.length}/450</span>
+                </div>
               </div>
-              <textarea class="hud-textarea auto-grow ${activeNode.desc.trim() ? "" : "empty-req"}" data-node-field="desc" maxlength="450" placeholder="Понятным языком для клиента: как устроен узел и в чём его плюс">${esc(activeNode.desc)}</textarea>
+              <textarea class="hud-textarea auto-grow ${activeNode.desc.trim() ? "" : "empty-req"} ${isFieldProposed(card, `node.${card.selectedNodeIndex}.desc`) ? "proposed-field" : ""}" data-node-field="desc" maxlength="450" placeholder="Понятным языком для клиента: как устроен узел и в чём его плюс">${esc(activeNode.desc)}</textarea>
             </div>
 
             <div class="field-block">
               <div class="field-label-row">
                 <span>ТТХ узла (необяз.)</span>
-                <button type="button" id="btnAddNodeSpec" class="mini-action-btn">+ Добавить строку</button>
+                <div class="field-label-right">
+                  <span class="prop-inline-group" data-prop-slot="node.${card.selectedNodeIndex}.specs">${renderPropControlsHtml(card, `node.${card.selectedNodeIndex}.specs`)}</span>
+                  <button type="button" id="btnAddNodeSpec" class="mini-action-btn">+ Добавить строку</button>
+                </div>
               </div>
-              <div class="node-specs-list">
+              <div class="node-specs-list ${isFieldProposed(card, `node.${card.selectedNodeIndex}.specs`) ? "proposed-field" : ""}">
                 ${(activeNode.specs || []).map((sp, si) => `
                   <div class="node-spec-row">
                     <input class="hud-input" data-node-spec-name="${si}" maxlength="60" value="${esc(sp.name)}" placeholder="Параметр (напр. Мощность)">
@@ -2667,8 +3199,9 @@
             <div class="field-block">
               <div class="field-label-row">
                 <span>Комментарии, пожелания (необяз.)</span>
+                <div class="field-label-right" data-prop-slot="node.${card.selectedNodeIndex}.note">${renderPropControlsHtml(card, `node.${card.selectedNodeIndex}.note`)}</div>
               </div>
-              <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-node-field="note" maxlength="160" placeholder="Служебное (покупатель не видит): где искать узел, какой ракурс показать">${esc(activeNode.note)}</textarea>
+              <textarea class="hud-input auto-grow ${isFieldProposed(card, `node.${card.selectedNodeIndex}.note`) ? "proposed-field" : ""}" data-single-line="1" rows="1" data-node-field="note" maxlength="160" placeholder="Служебное (покупатель не видит): где искать узел, какой ракурс показать">${esc(activeNode.note)}</textarea>
             </div>
           `}
 
@@ -2818,31 +3351,48 @@
               <button type="button" id="btnAddCadDim" class="mini-action-btn">+ Добавить размер</button>
             </div>
             <div class="dim-list">
-              ${dims.map((d, di) => `
-                <div class="dim-row">
+              ${dims.map((d, di) => {
+                const dimKey = `cad.dim.${di}`;
+                const dimProp = isFieldProposed(card, dimKey);
+                return `
+                <div class="dim-row ${dimProp ? "proposed-row" : ""}" data-cad-dim-row="${di}">
                   <input class="hud-input ${!hasAnyDim && di === 0 ? "empty-req" : ""}" data-cad-dim-name="${di}" value="${esc(d.name)}" placeholder="Размер ${di + 1} (напр. Ширина)">
                   <input class="hud-input ${!hasAnyDim && di === 0 ? "empty-req" : ""}" data-cad-dim-val="${di}" value="${esc(d.value)}" placeholder="Значение (напр. 2100 мм)">
                   ${dims.length > 1 ? `<button type="button" class="node-del-btn" data-del-cad-dim="${di}" title="Удалить размер">×</button>` : `<span></span>`}
+                  <div class="dim-prop-bar" data-prop-slot="${dimKey}" style="${dimProp ? "" : "display:none"}">${renderPropControlsHtml(card, dimKey)}</div>
                 </div>
-              `).join("")}
+              `;
+              }).join("")}
             </div>
           </div>
 
           <div class="field-block">
-            <div class="field-label-row"><span>Комментарии, пожелания (необяз.)</span></div>
-            <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-tab-field="cad.note" placeholder="Любые пояснения для конструктора или по схеме">${esc(t.note)}</textarea>
+            <div class="field-label-row">
+              <span>Комментарии, пожелания (необяз.)</span>
+              <div class="field-label-right" data-prop-slot="cad.note">${renderPropControlsHtml(card, "cad.note")}</div>
+            </div>
+            <textarea class="hud-input auto-grow ${isFieldProposed(card, "cad.note") ? "proposed-field" : ""}" data-single-line="1" rows="1" data-tab-field="cad.note" placeholder="Любые пояснения для конструктора или по схеме">${esc(t.note)}</textarea>
           </div>
 
           <div class="delivery-box ${(t.delivery.status === "sent" || (t.files && t.files.length > 0) || t.sketchPhoto) ? "done" : "todo"}">
             <div class="delivery-row">
               <span class="delivery-title">Прикрепить чертёж и доп. файлы (.dwg / .pdf / фото)</span>
-              <div class="delivery-pills">
-                <button type="button" id="btnUploadCadFiles" class="mini-action-btn">+ Выбрать файлы</button>
-                <button type="button" class="pill-btn ${t.delivery.status !== "sent" ? "active-red" : ""}" data-delivery-target="cad" data-delivery-status="none">Не отправлено</button>
-                <button type="button" class="pill-btn ${t.delivery.status === "sent" ? "active-green" : ""}" data-delivery-target="cad" data-delivery-status="sent">Отправлено</button>
+              <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto">
+                <span class="prop-inline-group" data-prop-slot="cad.delivery.status">${renderPropControlsHtml(card, "cad.delivery.status")}</span>
+                <div class="delivery-pills ${isFieldProposed(card, "cad.delivery.status") ? "proposed-field" : ""}">
+                  <button type="button" id="btnUploadCadFiles" class="mini-action-btn">+ Выбрать файлы</button>
+                  <button type="button" class="pill-btn ${t.delivery.status !== "sent" ? "active-red" : ""}" data-delivery-target="cad" data-delivery-status="none">Не отправлено</button>
+                  <button type="button" class="pill-btn ${t.delivery.status === "sent" ? "active-green" : ""}" data-delivery-target="cad" data-delivery-status="sent">Отправлено</button>
+                </div>
               </div>
             </div>
-            <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-delivery-note="cad" placeholder="Комментарий или ссылка, если файлы отправлены отдельно">${esc(t.delivery.note)}</textarea>
+            <div class="field-block">
+              <div class="field-label-row" style="${isFieldProposed(card, "cad.delivery.note") ? "" : "display:none"}" data-prop-wrap="cad.delivery.note">
+                <span></span>
+                <div class="field-label-right" data-prop-slot="cad.delivery.note">${renderPropControlsHtml(card, "cad.delivery.note")}</div>
+              </div>
+              <textarea class="hud-input auto-grow ${isFieldProposed(card, "cad.delivery.note") ? "proposed-field" : ""}" data-single-line="1" rows="1" data-delivery-note="cad" placeholder="Комментарий или ссылка, если файлы отправлены отдельно">${esc(t.delivery.note)}</textarea>
+            </div>
             ${filesHtml ? `<div class="file-chip-list">${filesHtml}</div>` : ""}
           </div>
         </div>
@@ -2912,28 +3462,40 @@
             </div>
           </div>
           <div class="field-block">
-            <div class="field-label-row"><span>Название ЖБИ-изделия на выходе<span class="req-star">*</span></span></div>
-            <textarea class="hud-input auto-grow ${t.productName.trim() ? "" : "empty-req"}" data-single-line="1" rows="1" data-tab-field="jbi.productName" placeholder="Например: Плита перекрытия или дорожный блок «Джерси»">${esc(t.productName)}</textarea>
+            <div class="field-label-row">
+              <span>Название ЖБИ-изделия на выходе<span class="req-star">*</span></span>
+              <div class="field-label-right" data-prop-slot="jbi.productName">${renderPropControlsHtml(card, "jbi.productName")}</div>
+            </div>
+            <textarea class="hud-input auto-grow ${t.productName.trim() ? "" : "empty-req"} ${isFieldProposed(card, "jbi.productName") ? "proposed-field" : ""}" data-single-line="1" rows="1" data-tab-field="jbi.productName" placeholder="Например: Плита перекрытия или дорожный блок «Джерси»">${esc(t.productName)}</textarea>
           </div>
           <div class="field-block">
             <div class="field-label-row">
               <span>Короткое описание готового изделия<span class="req-star">*</span></span>
-              <span class="field-counter">${t.desc.length}/220</span>
+              <div class="field-label-right">
+                <span class="prop-inline-group" data-prop-slot="jbi.desc">${renderPropControlsHtml(card, "jbi.desc")}</span>
+                <span class="field-counter">${t.desc.length}/220</span>
+              </div>
             </div>
-            <textarea class="hud-textarea auto-grow ${t.desc.trim() ? "" : "empty-req"}" data-tab-field="jbi.desc" maxlength="220" placeholder="Какой продукт получает покупатель станка, качество поверхности, типоразмеры">${esc(t.desc)}</textarea>
+            <textarea class="hud-textarea auto-grow ${t.desc.trim() ? "" : "empty-req"} ${isFieldProposed(card, "jbi.desc") ? "proposed-field" : ""}" data-tab-field="jbi.desc" maxlength="220" placeholder="Какой продукт получает покупатель станка, качество поверхности, типоразмеры">${esc(t.desc)}</textarea>
           </div>
           <div class="field-block">
-            <div class="field-label-row"><span>Комментарии, пожелания (необяз.)</span></div>
-            <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-tab-field="jbi.comment" placeholder="Пожелания по подаче изделия или пояснения для 3D">${esc(t.comment || "")}</textarea>
+            <div class="field-label-row">
+              <span>Комментарии, пожелания (необяз.)</span>
+              <div class="field-label-right" data-prop-slot="jbi.comment">${renderPropControlsHtml(card, "jbi.comment")}</div>
+            </div>
+            <textarea class="hud-input auto-grow ${isFieldProposed(card, "jbi.comment") ? "proposed-field" : ""}" data-single-line="1" rows="1" data-tab-field="jbi.comment" placeholder="Пожелания по подаче изделия или пояснения для 3D">${esc(t.comment || "")}</textarea>
           </div>
-          <label class="extra-option-box">
+          <label class="extra-option-box ${isFieldProposed(card, "jbi.extra360") ? "proposed-field" : ""}">
             <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#92400e">
               <input type="checkbox" id="chkJbiExtra360" ${t.extra360 ? "checked" : ""}>
               <span>Сделать бетонное изделие с поворотом 360°</span>
             </span>
-            <span class="mini-badge paid">Доп. опция (расчёт отдельно)</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="prop-inline-group" data-prop-slot="jbi.extra360">${renderPropControlsHtml(card, "jbi.extra360")}</span>
+              <span class="mini-badge paid">Доп. опция (расчёт отдельно)</span>
+            </span>
           </label>
-          ${renderDeliveryHtml("jbi", t.delivery, "Отправка 3D-файла (.stp / .step) или фото бетонного изделия")}
+          ${renderDeliveryHtml("jbi", t.delivery, "Отправка 3D-файла (.stp / .step) или фото бетонного изделия", card)}
         </div>
       `;
       resizeAllAutoGrow(grid);
@@ -2951,14 +3513,20 @@
             </div>
           </div>
           <div class="field-block">
-            <div class="field-label-row"><span>Заголовок ролика<span class="req-star">*</span></span></div>
-            <textarea class="hud-input auto-grow ${t.title.trim() ? "" : "empty-req"}" data-single-line="1" rows="1" data-tab-field="video.title" placeholder="Например: Работа заглаживателя на заводе">${esc(t.title)}</textarea>
+            <div class="field-label-row">
+              <span>Заголовок ролика<span class="req-star">*</span></span>
+              <div class="field-label-right" data-prop-slot="video.title">${renderPropControlsHtml(card, "video.title")}</div>
+            </div>
+            <textarea class="hud-input auto-grow ${t.title.trim() ? "" : "empty-req"} ${isFieldProposed(card, "video.title") ? "proposed-field" : ""}" data-single-line="1" rows="1" data-tab-field="video.title" placeholder="Например: Работа заглаживателя на заводе">${esc(t.title)}</textarea>
           </div>
           <div class="field-block">
-            <div class="field-label-row"><span>Комментарии, пожелания (необяз.)</span></div>
-            <textarea class="hud-input auto-grow" data-single-line="1" rows="1" data-tab-field="video.fragmentNote" placeholder="Например: проход каретки крупно, без титров">${esc(t.fragmentNote)}</textarea>
+            <div class="field-label-row">
+              <span>Комментарии, пожелания (необяз.)</span>
+              <div class="field-label-right" data-prop-slot="video.fragmentNote">${renderPropControlsHtml(card, "video.fragmentNote")}</div>
+            </div>
+            <textarea class="hud-input auto-grow ${isFieldProposed(card, "video.fragmentNote") ? "proposed-field" : ""}" data-single-line="1" rows="1" data-tab-field="video.fragmentNote" placeholder="Например: проход каретки крупно, без титров">${esc(t.fragmentNote)}</textarea>
           </div>
-          ${renderDeliveryHtml("video", t.delivery, "Передача исходного видеоролика")}
+          ${renderDeliveryHtml("video", t.delivery, "Передача исходного видеоролика", card)}
         </div>
         <div class="single-tab-preview">
           <div class="stage-head">
@@ -3017,6 +3585,10 @@
       const ok = isSpecDone(sp, limit);
       const overLabel = sp.label.length > limit;
       const overVal = sp.value.length > limit;
+      const lblKey = `spec.${i}.label`;
+      const valKey = `spec.${i}.value`;
+      const lblProp = isFieldProposed(card, lblKey);
+      const valProp = isFieldProposed(card, valKey);
 
       return `
         <div class="spec-cell ${ok ? "done" : "todo"}" data-spec-cell="${i}">
@@ -3024,13 +3596,15 @@
             <span>ТТХ 0${i + 1}</span>
           </div>
           <div class="spec-field-wrap">
-            <input class="spec-input-label" data-spec-label="${i}" maxlength="80" value="${esc(sp.label)}" placeholder="ПАРАМЕТР">
+            <input class="spec-input-label ${lblProp ? "proposed-field" : ""}" data-spec-label="${i}" maxlength="80" value="${esc(sp.label)}" placeholder="ПАРАМЕТР">
             <span class="spec-line-count ${overLabel ? "over" : ""}" data-spec-label-cnt="${i}">${sp.label.length}/${limit}</span>
           </div>
+          <div class="spec-prop-row" data-prop-slot="${lblKey}" style="${lblProp ? "" : "display:none"}">${renderPropControlsHtml(card, lblKey)}</div>
           <div class="spec-field-wrap">
-            <input class="spec-input-val" data-spec-val="${i}" maxlength="80" value="${esc(sp.value)}" placeholder="ЗНАЧЕНИЕ">
+            <input class="spec-input-val ${valProp ? "proposed-field" : ""}" data-spec-val="${i}" maxlength="80" value="${esc(sp.value)}" placeholder="ЗНАЧЕНИЕ">
             <span class="spec-line-count ${overVal ? "over" : ""}" data-spec-val-cnt="${i}">${sp.value.length}/${limit}</span>
           </div>
+          <div class="spec-prop-row" data-prop-slot="${valKey}" style="${valProp ? "" : "display:none"}">${renderPropControlsHtml(card, valKey)}</div>
         </div>
       `;
     }).join("");
@@ -3259,7 +3833,7 @@
         setSyncStatus("error", "Ошибка создания");
         console.error("Create card error:", err);
       })
-      .apiCreateCard(GAS_ACCESS_KEY, sanitizeCardForServer(newCard));
+      .apiCreateCard(GAS_ACCESS_KEY, sanitizeCardForServer(newCard), getActorPayload());
   });
 
   document.getElementById("btnSyncReload").addEventListener("click", () => {
@@ -3325,6 +3899,7 @@
       })),
       tabs: {
         view360: card.tabs["360"].enabled,
+        view360Note: (card.tabs["360"] && card.tabs["360"].note) || "",
         cad: card.tabs.cad.enabled ? card.tabs.cad : null,
         jbi: card.tabs.jbi.enabled ? card.tabs.jbi : null,
         video: card.tabs.video.enabled ? card.tabs.video : null
@@ -3358,6 +3933,7 @@
     normalizeSingleLineValue(e.target);
     const card = getCard();
     card.title = e.target.value;
+    trackProposedEdit(card, "title", e.target);
     touchCard(card);
     saveState();
     renderAll({ skipMain: true, skipSpecs: true });
@@ -3369,6 +3945,7 @@
     normalizeSingleLineValue(e.target);
     const card = getCard();
     card.subtitle = e.target.value;
+    trackProposedEdit(card, "subtitle", e.target);
     touchCard(card);
     saveState();
     renderAll({ skipMain: true, skipSpecs: true });
@@ -3376,7 +3953,42 @@
 
   /* ---------- Делегирование кликов ---------- */
   document.addEventListener("click", e => {
-    const card = getCard();
+    const card = ensureCardDefaults(getCard());
+
+    const acceptBtn = e.target.closest("[data-accept-proposed]");
+    if (acceptBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const fk = acceptBtn.dataset.acceptProposed;
+      const idx = card.proposedFields.indexOf(fk);
+      if (idx !== -1) {
+        card.proposedFields.splice(idx, 1);
+        touchCard(card);
+        saveState({ delay: 300 });
+        renderAll();
+      }
+      return;
+    }
+
+    if (e.target.closest("#btnRolePill")) {
+      openRoleModal(Boolean(getActiveRole()));
+      return;
+    }
+
+    const roleBtn = e.target.closest("[data-choose-role]");
+    if (roleBtn) {
+      const chosen = roleBtn.dataset.chooseRole;
+      actorState.role = chosen;
+      saveActorState();
+      closeRoleModal();
+      renderTopBar();
+      return;
+    }
+
+    if (e.target.closest("#btnCloseRoleModal")) {
+      closeRoleModal();
+      return;
+    }
 
     const delCardBtn = e.target.closest("[data-delete-card]");
     if (delCardBtn) {
@@ -3449,7 +4061,15 @@
     const delCadDim = e.target.closest("[data-del-cad-dim]");
     if (delCadDim) {
       if (card.tabs.cad.dimensionsList.length > 1) {
-        card.tabs.cad.dimensionsList.splice(Number(delCadDim.dataset.delCadDim), 1);
+        const delIdx = Number(delCadDim.dataset.delCadDim);
+        card.tabs.cad.dimensionsList.splice(delIdx, 1);
+        card.proposedFields = (card.proposedFields || []).filter(k => k !== `cad.dim.${delIdx}`).map(k => {
+          if (k.startsWith("cad.dim.")) {
+            const n = Number(k.split(".")[2]);
+            if (Number.isFinite(n) && n > delIdx) return `cad.dim.${n - 1}`;
+          }
+          return k;
+        });
         touchCard(card);
         saveState();
         renderAll();
@@ -3501,6 +4121,14 @@
       const idx = Number(delNodeBtn.dataset.deleteNode);
       if (card.nodes[idx] && card.nodes[idx].paid) {
         card.nodes.splice(idx, 1);
+        card.proposedFields = (card.proposedFields || []).filter(k => !k.startsWith(`node.${idx}.`)).map(k => {
+          if (k.startsWith("node.")) {
+            const parts = k.split(".");
+            const n = Number(parts[1]);
+            if (Number.isFinite(n) && n > idx) return `node.${n - 1}.${parts.slice(2).join(".")}`;
+          }
+          return k;
+        });
         card.selectedNodeIndex = Math.max(0, Math.min(card.selectedNodeIndex, card.nodes.length - 1));
         touchCard(card);
         saveState();
@@ -3531,9 +4159,12 @@
       const activeNode = card.nodes[card.selectedNodeIndex];
       activeNode.specs = activeNode.specs || [];
       activeNode.specs.push({ name: "", value: "" });
+      trackProposedEdit(card, `node.${card.selectedNodeIndex}.specs`, null);
       touchCard(card);
       saveState();
       renderMain();
+      renderTopBar();
+      renderHeader();
       return;
     }
 
@@ -3542,9 +4173,12 @@
       const activeNode = card.nodes[card.selectedNodeIndex];
       const si = Number(delNodeSpec.dataset.delNodeSpec);
       activeNode.specs.splice(si, 1);
+      trackProposedEdit(card, `node.${card.selectedNodeIndex}.specs`, null);
       touchCard(card);
       saveState();
       renderMain();
+      renderTopBar();
+      renderHeader();
       return;
     }
 
@@ -3584,6 +4218,7 @@
       const stVal = delivBtn.dataset.deliveryStatus;
       if (target === "model") card.modelDelivery.status = stVal;
       else if (card.tabs[target]) card.tabs[target].delivery.status = stVal;
+      trackProposedEdit(card, getDeliveryStatusKey(target), null);
       touchCard(card);
       saveState();
       renderAll();
@@ -3591,7 +4226,14 @@
   });
 
   document.addEventListener("change", e => {
-    const card = getCard();
+    const card = ensureCardDefaults(getCard());
+
+    if (e.target.id === "chkEduardMark") {
+      actorState.markProposed = e.target.checked;
+      saveActorState();
+      renderTopBar();
+      return;
+    }
 
     if (e.target.matches("[data-toggle-tab]")) {
       card.tabs[e.target.dataset.toggleTab].enabled = e.target.checked;
@@ -3630,10 +4272,10 @@
 
     if (e.target.id === "chkJbiExtra360") {
       card.tabs.jbi.extra360 = e.target.checked;
+      trackProposedEdit(card, "jbi.extra360", null);
       touchCard(card);
       saveState();
-      renderMain();
-      renderSignoff();
+      renderAll();
       return;
     }
 
@@ -3657,6 +4299,7 @@
       const idx = card.selectedNodeIndex;
       const node = card.nodes[idx];
       node[field] = e.target.value;
+      trackProposedEdit(card, `node.${idx}.${field}`, e.target);
       touchCard(card);
       saveState();
 
@@ -3710,8 +4353,11 @@
       if (node.specs[si]) {
         if (isName) node.specs[si].name = e.target.value;
         else node.specs[si].value = e.target.value;
+        trackProposedEdit(card, `node.${card.selectedNodeIndex}.specs`, null);
         touchCard(card);
         saveState();
+        renderTopBar();
+        renderHeader();
         renderSignoff();
       }
       return;
@@ -3722,6 +4368,7 @@
       const di = Number(isName ? e.target.dataset.cadDimName : e.target.dataset.cadDimVal);
       if (isName) card.tabs.cad.dimensionsList[di].name = e.target.value;
       else card.tabs.cad.dimensionsList[di].value = e.target.value;
+      trackProposedEdit(card, `cad.dim.${di}`, null);
       touchCard(card);
       saveState();
 
@@ -3771,7 +4418,10 @@
 
     if (e.target.matches("[data-tab-field]")) {
       const [tabKey, prop] = e.target.dataset.tabField.split(".");
+      card.tabs = card.tabs || {};
+      card.tabs[tabKey] = card.tabs[tabKey] || {};
       card.tabs[tabKey][prop] = e.target.value;
+      trackProposedEdit(card, `${tabKey}.${prop}`, e.target);
       touchCard(card);
       saveState();
 
@@ -3804,8 +4454,11 @@
       const target = e.target.dataset.deliveryNote;
       if (target === "model") card.modelDelivery.note = e.target.value;
       else if (card.tabs[target]) card.tabs[target].delivery.note = e.target.value;
+      trackProposedEdit(card, getDeliveryNoteKey(target), e.target);
       touchCard(card);
       saveState();
+      renderTopBar();
+      renderHeader();
       renderSignoff();
       return;
     }
@@ -3815,6 +4468,7 @@
       const idx = Number(isLabel ? e.target.dataset.specLabel : e.target.dataset.specVal);
       if (isLabel) card.specs[idx].label = e.target.value;
       else card.specs[idx].value = e.target.value;
+      trackProposedEdit(card, `spec.${idx}.${isLabel ? "label" : "value"}`, e.target);
       touchCard(card);
       saveState();
 
@@ -3854,6 +4508,8 @@
     if (card.modelDelivery && (card.modelDelivery.status === "sent" || (card.modelDelivery.note || "").trim())) return false;
     if ((card.nodes || []).some(n => (n.title || "").trim() || (n.desc || "").trim() || (n.note || "").trim())) return false;
     if ((card.specs || []).some(s => (s.value || "").trim())) return false;
+    const t360 = card.tabs && card.tabs["360"];
+    if (t360 && (t360.note || "").trim()) return false;
     const cad = card.tabs && card.tabs.cad;
     if (cad && (cad.sketchPhoto || (cad.note || "").trim() || (cad.files || []).length > 0 || (cad.dimensionsList || []).some(d => (d.value || "").trim()))) return false;
     const jbi = card.tabs && card.tabs.jbi;
@@ -3950,7 +4606,7 @@
         setSyncStatus("error", "Ошибка удаления");
         console.error("Delete card error:", err);
       })
-      .apiDeleteCard(GAS_ACCESS_KEY, id);
+      .apiDeleteCard(GAS_ACCESS_KEY, id, getActorPayload());
   });
 
   const btnJsonEl = document.getElementById("btnShowJson");
@@ -3977,6 +4633,7 @@
     if (e.key === "Escape") {
       closeHelpModal();
       closeDeleteCardModal();
+      if (getActiveRole()) closeRoleModal();
     }
   });
 
